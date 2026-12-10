@@ -1,0 +1,326 @@
+/* Section « Fluo TP » — carrousel 3D repris du prototype soppec-carousel (three.js r1xx).
+   Le cœur (bombes, matériaux, anneau, layout) est identique ; adaptations pour la page :
+   - canvas dimensionné sur la section (et plus sur la fenêtre)
+   - molette : seuls les gestes horizontaux (trackpad) tournent l'anneau, le scroll vertical reste libre
+   - clavier ← → actif seulement quand la section est à l'écran
+   - rendu en pause hors écran, intro au premier affichage
+   - window.SoppecFluo.goTo(i) pour la recherche                               */
+(() => {
+'use strict';
+const section = document.getElementById('fluo');
+if (!section || !window.THREE) return;
+try {
+/* ---------- Data ---------- */
+const COLORS = [
+  {a:'Jaune',  b:'Fluo', hex:'#ffe600'},
+  {a:'Orange', b:'Fluo', hex:'#ff5a00'},
+  {a:'Rouge',  b:'Fluo', hex:'#e8141c'},
+  {a:'Rose',   b:'Fluo', hex:'#ff1fa6'},
+  {a:'Violet', b:'Fluo', hex:'#7a2cd6'},
+  {a:'Bleu',   b:'Fluo', hex:'#1e63e8'},
+  {a:'Bleu',   b:'Ciel', hex:'#27a9ef'},
+  {a:'Vert',   b:'Fluo', hex:'#2ed44a'},
+  {a:'Blanc',  b:'Fluo', hex:'#f2f2f2'},
+  {a:'Noir',   b:'Fluo', hex:'#1a1a1d'},
+];
+const N = COLORS.length, STEP = Math.PI * 2 / N;
+
+/* ---------- Renderer / scene ---------- */
+const canvas = document.getElementById('fluo-gl');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
+camera.position.set(0, 0, 22);
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+/* ---------- Environment (studio softboxes drawn on a canvas) ---------- */
+function makeEnv(){
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0,0,0,512);
+  gr.addColorStop(0,'#35353a'); gr.addColorStop(.5,'#0c0c0e'); gr.addColorStop(1,'#040404');
+  g.fillStyle = gr; g.fillRect(0,0,1024,512);
+  const box = (x,y,w,h,a) => { g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x,y,w,h); };
+  box(380,30,260,110,1);              // big top softbox
+  [60,250,430,600,780,960].forEach((x,i)=>box(x,110,i%2?26:44,330,.95)); // vertical strips -> long highlights
+  box(0,230,1024,6,.5);               // horizon line
+  box(150,40,120,60,.8); box(800,50,140,70,.8);
+  return c;
+}
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envTex = new THREE.CanvasTexture(makeEnv());
+envTex.mapping = THREE.EquirectangularReflectionMapping; envTex.encoding = THREE.sRGBEncoding;
+scene.environment = pmrem.fromEquirectangular(envTex).texture;
+
+/* ---------- Lights ---------- */
+const key = new THREE.SpotLight(0xffffff, 2.2, 0, .3, 1, 1);
+key.position.set(-2, 9, 18); key.target.position.set(0,0,0);
+scene.add(key, key.target);
+const rim = new THREE.DirectionalLight(0xffffff, .35); rim.position.set(6,4,-6); scene.add(rim);
+const accent = new THREE.PointLight(0xff5a00, .55, 28); accent.position.set(0,-5,7); scene.add(accent);
+scene.add(new THREE.AmbientLight(0xffffff, .12));
+
+/* ---------- Label texture (SOPPEC FLUO TP) ---------- */
+function makeLabel(){
+  const W = 2048, H = 1360;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#111113'); bg.addColorStop(.5,'#060607'); bg.addColorStop(1,'#101012');
+  g.fillStyle = bg; g.fillRect(0,0,W,H);
+  const fit = (txt, maxW) => { const w = g.measureText(txt).width; return w > maxW ? maxW / w : 1; };
+
+  function front(cx){
+    // orange disc
+    const og = g.createRadialGradient(cx+330,640,40,cx+330,640,440);
+    og.addColorStop(0,'#ff9a2e'); og.addColorStop(1,'#f06a00');
+    g.fillStyle = og; g.beginPath(); g.arc(cx+330,640,440,0,Math.PI*2); g.fill();
+    // asphalt / marking lines, bottom-left
+    g.save(); g.beginPath(); g.rect(cx-560,820,1120,540); g.clip();
+    const fade = g.createLinearGradient(0,780,0,H);
+    fade.addColorStop(0,'rgba(6,6,7,.0)'); fade.addColorStop(.35,'rgba(6,6,7,.8)'); fade.addColorStop(1,'rgba(10,10,11,.97)');
+    g.fillStyle = fade; g.fillRect(cx-560,780,1120,580);
+    g.strokeStyle = 'rgba(255,140,30,.55)'; g.lineWidth = 12;
+    for (let i=0;i<5;i++){ g.beginPath(); g.moveTo(cx-520+i*70,1280); g.lineTo(cx-240+i*70,960); g.stroke(); }
+    g.lineWidth = 8; g.beginPath(); g.moveTo(cx-540,1120); g.lineTo(cx-120,1080); g.stroke();
+    g.restore();
+
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    // logo
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(cx-20,185,60,0,Math.PI*2); g.fill();
+    g.fillStyle = '#0a0a0b'; g.font = 'italic 900 92px "Arial Black",Arial,sans-serif'; g.fillText('S',cx-22,218);
+    g.strokeStyle = '#0a0a0b'; g.lineWidth = 7; g.beginPath(); g.arc(cx-20,185,46,.25*Math.PI,1.1*Math.PI); g.stroke();
+    // SOPPEC
+    g.font = '900 150px "Arial Black",Arial,sans-serif'; g.letterSpacing = '4px';
+    let s = fit('SOPPEC',640); g.save(); g.translate(cx-20,385); g.scale(s,1);
+    g.fillStyle = '#fff'; g.fillText('SOPPEC',0,0); g.restore();
+    g.font = '700 38px Arial,sans-serif'; g.letterSpacing = '12px'; g.fillStyle = '#e8e8e8';
+    g.fillText('CONSTRUCTION',cx-20,442);
+    // FLUO TP
+    g.letterSpacing = '-6px'; g.font = '900 220px "Arial Black",Arial,sans-serif';
+    const sg = g.createLinearGradient(0,540,0,720); sg.addColorStop(0,'#f2f2f2'); sg.addColorStop(1,'#8c8c8c');
+    s = fit('FLUO TP',700); g.save(); g.translate(cx-30,720); g.scale(s,1); g.fillStyle = sg; g.fillText('FLUO TP',0,0); g.restore();
+    g.letterSpacing = '0px';
+    // 12 months box
+    const bx = cx+20, by = 805;
+    g.fillStyle = '#ff7a12'; rr(g,bx-130,by,260,165,16); g.fill();
+    g.fillStyle = '#fff'; g.font = '900 140px "Arial Black",Arial,sans-serif'; g.fillText('12',bx,by+118);
+    g.font = '700 38px Arial,sans-serif'; g.fillText('months*',bx,by+155);
+    // FLUO outline box
+    g.strokeStyle = '#ff7a12'; g.lineWidth = 5; rr(g,bx-95,985,190,66,10); g.stroke();
+    g.fillStyle = '#ffb066'; g.font = '800 46px Arial,sans-serif'; g.fillText('FLUO',bx,1036);
+    // texts
+    g.fillStyle = '#fff'; g.font = '800 54px Arial,sans-serif';
+    s = fit('CONSTRUCTION',560); g.save(); g.translate(cx+20,1118); g.scale(s,1); g.fillText('CONSTRUCTION',0,0); g.restore();
+    g.fillText('MARKING SPRAY',cx+20,1176);
+    g.fillStyle = '#e8e8e8'; g.font = '600 50px Arial,sans-serif'; g.fillText('TRACEUR CHANTIER',cx+20,1240);
+    g.font = '600 44px Arial,sans-serif'; s = fit('BAUSTELLENMARKIEREER',640);
+    g.save(); g.translate(cx+20,1296); g.scale(s,1); g.fillText('BAUSTELLENMARKIEREER',0,0); g.restore();
+    // Technima
+    g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = '700 40px Arial,sans-serif'; g.fillText('Technima',cx-60,1346);
+    g.fillStyle = '#ff7a12'; [[0,0],[16,0],[0,16],[16,16]].forEach(([x,y],i)=>{ g.globalAlpha = i==3?.5:1; g.fillRect(cx+120+x,1316+y,13,13); }); g.globalAlpha = 1;
+  }
+  function back(cx){
+    g.textAlign = 'center';
+    g.fillStyle = '#ff7a12'; g.fillRect(cx-4,110,8,1140);
+    // barcode
+    g.fillStyle = '#e8e8e8'; g.fillRect(cx+40,520,200,170);
+    g.fillStyle = '#0a0a0b'; let x = cx+50; for (let i=0;i<26;i++){ const w = 2 + (i*7%5); g.fillRect(x,530,w,150); x += w + 3 + (i%3); if (x>cx+232) break; }
+    g.fillStyle = '#777'; g.font = '600 26px Arial,sans-serif';
+    ['SOPPEC CONSTRUCTION','TRACEUR DE CHANTIER','FLUO TP — 500 ml','12 months','Technima'].forEach((t,i)=>g.fillText(t,cx-190,240+i*40));
+    g.strokeStyle = '#444'; g.lineWidth = 3; g.beginPath(); g.arc(cx-160,640,40,0,Math.PI*2); g.stroke();
+  }
+  function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+  front(W/2); back(0); back(W);
+  // sleeve edges
+  g.fillStyle = '#2a2a2d'; g.fillRect(0,0,W,6); g.fillRect(0,H-6,W,6);
+  const t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso; t.wrapS = THREE.RepeatWrapping; t.offset.x = .5;
+  return t;
+}
+
+/* ---------- Cap texture (colour, ribs, black nozzle window + arrow) ---------- */
+function makeCapTexture(hex){
+  const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = hex; g.fillRect(0,0,W,H);
+  // ribs on the lower part (v 0 -> .35)
+  g.fillStyle = 'rgba(0,0,0,.16)';
+  for (let x=0;x<W;x+=11) g.fillRect(x,H*.62,3,H*.38);
+  g.fillStyle = 'rgba(255,255,255,.10)';
+  for (let x=5;x<W;x+=11) g.fillRect(x,H*.62,2,H*.38);
+  // nozzle window
+  const cx = W/2, w = W*.44, y0 = H*.10, y1 = H*.66;
+  g.fillStyle = '#0b0b0c';
+  g.beginPath(); const r=42;
+  g.moveTo(cx-w/2+r,y0); g.arcTo(cx+w/2,y0,cx+w/2,y1,r); g.arcTo(cx+w/2,y1,cx-w/2,y1,r); g.arcTo(cx-w/2,y1,cx-w/2,y0,r); g.arcTo(cx-w/2,y0,cx+w/2,y0,r); g.fill();
+  // arrow pointing left
+  g.fillStyle = '#3b3b3e'; const my = (y0+y1)/2;
+  g.beginPath(); g.moveTo(cx-w*.36,my); g.lineTo(cx-w*.14,my-24); g.lineTo(cx-w*.14,my-8); g.lineTo(cx+w*.34,my-8); g.lineTo(cx+w*.34,my+8); g.lineTo(cx-w*.14,my+8); g.lineTo(cx-w*.14,my+24); g.closePath(); g.fill();
+  const t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso; t.wrapS = THREE.RepeatWrapping; t.offset.x = .5;
+  return t;
+}
+
+/* ---------- Can geometry (shared) ---------- */
+const V = (x,y) => new THREE.Vector2(x,y);
+const bodyGeo = new THREE.LatheGeometry([[0,.28],[.72,.28],[.86,.06],[.96,0],[.99,.14],[.99,4.62],[.965,4.78],[.92,4.9],[0,4.9]].map(p=>V(...p)), 96);
+const labelGeo = new THREE.CylinderGeometry(1.004,1.004,4.2,128,1,true); labelGeo.translate(0,2.45,0);
+const bandGeo = new THREE.CylinderGeometry(.975,.975,.42,64,1,true); bandGeo.translate(0,5.0,0);
+const capPts = []; for (let i=0;i<=3;i++) capPts.push(V(.975,5.18+i*.1));
+for (let i=1;i<=21;i++){ const a = i/21*Math.PI/2; capPts.push(V(Math.max(.0001,.975*Math.cos(a)), 5.48+.72*Math.sin(a))); }
+const capGeo = new THREE.LatheGeometry(capPts, 96);
+const labelTex = makeLabel();
+
+function mat(Cls, opt, env=1){ const m = new Cls(Object.assign({side:THREE.DoubleSide}, opt)); m.userData.col = m.color.clone(); m.userData.env = env; return m; }
+function buildCan(hex){
+  const metal = mat(THREE.MeshStandardMaterial,{color:0xd9dbdf,metalness:1,roughness:.24}, 1.25);
+  const label = mat(THREE.MeshPhysicalMaterial,{map:labelTex,roughness:.36,metalness:.4,clearcoat:.7,clearcoatRoughness:.25}, 1);
+  const band  = mat(THREE.MeshStandardMaterial,{color:0x0c0c0d,roughness:.4,metalness:.25}, 1);
+  const cap   = mat(THREE.MeshPhysicalMaterial,{map:makeCapTexture(hex),roughness:.3,metalness:0,clearcoat:1,clearcoatRoughness:.12}, 1.1);
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(bodyGeo,metal), new THREE.Mesh(labelGeo,label), new THREE.Mesh(bandGeo,band), new THREE.Mesh(capGeo,cap));
+  g.position.y = -3.1;
+  return {obj:g, mats:[metal,label,band,cap]};
+}
+function setBright(can, b){
+  for (const m of can.mats){ m.color.copy(m.userData.col).multiplyScalar(b); m.envMapIntensity = m.userData.env * b; }
+}
+
+/* ---------- Ring of cans ---------- */
+const ring = new THREE.Group(); ring.rotation.z = .07; ring.position.y = .23; scene.add(ring);
+const cans = COLORS.map((c,i) => {
+  const can = buildCan(c.hex);
+  const pivot = new THREE.Group(), spin = new THREE.Group(), pos = new THREE.Group();
+  spin.add(can.obj); pivot.add(spin); pos.add(pivot); ring.add(pos);
+  pos.userData.i = i;
+  return {...can, pos, pivot, spin, i};
+});
+
+/* ---------- Carousel state ---------- */
+let cur = 0, target = 0, active = -1, t0 = performance.now();
+const wrap = d => ((d + N/2) % N + N) % N - N/2;
+const smooth = (a,b,x) => { x = Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); };
+const accentCol = new THREE.Color(COLORS[0].hex), accentTarget = new THREE.Color(COLORS[0].hex);
+
+const R_X = 8.4, R_Z = 5.2;
+function layout(time){
+  const intro = (time - .25);
+  cans.forEach(c => {
+    const d = wrap(c.i - cur), ad = Math.abs(d), th = d * STEP;
+    c.pos.position.set(Math.sin(th)*R_X, .32*Math.sin(c.i*1.9 + time*.9) + (d>0?.15:-.15)*Math.min(ad,1), (Math.cos(th)-1)*R_Z);
+    c.pivot.rotation.set(.30 + .03*Math.sin(time*.8+c.i), 0, .2 - .07*d + .02*Math.sin(time*.7+c.i*2));
+    c.spin.rotation.y = d * STEP * 1.35 + .1*Math.sin(time*.6 + c.i);
+    const b = .12 + .88*Math.exp(-(d*d)/.6);
+    setBright(c, b);
+    const appear = Math.min(1, Math.max(0,(intro - ad*.12)/.9));
+    const back = 1 - smooth(2.7, 3.7, ad);
+    const e = 1 - Math.pow(1-appear,3);
+    c.pos.scale.setScalar(Math.max(.0001, e * back * (1 + .04*Math.exp(-d*d*2))));
+    c.pos.visible = e*back > .002;
+  });
+}
+
+/* ---------- UI ---------- */
+const sub = document.getElementById('fluo-sub');
+function updateUI(idx){
+  const c = COLORS[idx];
+  accentTarget.set(c.hex === '#1a1a1d' ? '#8a8a96' : c.hex);
+  sub.textContent = `Le traceur iconique de Soppec — ${c.a}${c.b === 'Ciel' ? ' ciel' : ' fluo'}`;
+}
+function go(delta){ target = Math.round(target) + delta; wake(); }
+function goTo(i){ const d = wrap(i - (((Math.round(target)%N)+N)%N)); target = Math.round(target) + d; wake(); }
+document.getElementById('fluo-next').onclick = () => go(1);
+document.getElementById('fluo-prev').onclick = () => go(-1);
+document.getElementById('fluo-details').addEventListener('click', e => {
+  e.preventDefault();
+  const c = COLORS[active];
+  window.SoppecUI && SoppecUI.product(c);
+});
+let inView = false;
+addEventListener('keydown', e => {
+  if (!inView || /input|textarea|select/i.test(document.activeElement.tagName) || document.querySelector('.modal:not([hidden])')) return;
+  if (e.key==='ArrowRight') { go(1); e.preventDefault(); }
+  if (e.key==='ArrowLeft')  { go(-1); e.preventDefault(); }
+});
+let wheelLock = 0;
+canvas.addEventListener('wheel', e => {
+  if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 8) return; // vertical : on laisse défiler la page
+  e.preventDefault();
+  const now = performance.now(); if (now < wheelLock) return;
+  go(e.deltaX>0?1:-1); wheelLock = now + 480;
+}, {passive:false});
+
+/* drag / swipe + clic sur une bombe */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let drag = null, vel = 0, mx = 0, my = 0;
+const spacingPx = () => section.clientHeight * .36;
+const local = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left)/r.width, (e.clientY - r.top)/r.height]; };
+canvas.addEventListener('pointerdown', e => { drag = {last:e.clientX, t:performance.now(), moved:0}; vel = 0; canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag'); });
+canvas.addEventListener('pointermove', e => {
+  const [u,v] = local(e); mx = u*2-1; my = v*2-1;
+  if (!drag) return;
+  const dx = e.clientX - drag.last, now = performance.now(), dt = Math.max(1, now - drag.t);
+  drag.moved += Math.abs(dx); drag.last = e.clientX; drag.t = now;
+  cur -= dx / spacingPx(); target = cur; vel = .8*vel + .2*(-dx/spacingPx()/dt*1000);
+});
+canvas.addEventListener('pointerup', e => {
+  canvas.classList.remove('drag');
+  if (!drag) return;
+  if (drag.moved < 6){
+    const [u,v] = local(e);
+    ndc.set(u*2-1, -(v*2-1)); ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(cans.map(c=>c.pos), true)[0];
+    if (hit){ let o = hit.object; while (o && o.userData.i === undefined) o = o.parent;
+      if (o){ const dd = wrap(o.userData.i - Math.round(cur)); if (dd) target = Math.round(cur) + dd; else window.SoppecUI && SoppecUI.product(COLORS[o.userData.i]); } }
+  } else {
+    target = Math.round(cur + Math.max(-2,Math.min(2,vel*.25)));
+  }
+  drag = null;
+});
+canvas.addEventListener('pointercancel', () => { drag = null; canvas.classList.remove('drag'); });
+canvas.addEventListener('pointerleave', () => { if (!drag) { mx = my = 0; } });
+
+/* ---------- resize / loop ---------- */
+function resize(){
+  const w = section.clientWidth, h = section.clientHeight;
+  section.style.setProperty('--u', (h/877) + 'px');
+  renderer.setSize(w,h,false); camera.aspect = w/h;
+  camera.position.z = w/h < .8 ? 30 : 22;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+let last = performance.now(), raf = 0, started = false;
+function frame(now){
+  const dt = Math.min(.05,(now-last)/1000); last = now;
+  const time = (now - t0)/1000;
+  if (!drag) cur += (target - cur) * (1 - Math.exp(-dt*5.2));
+  const idx = ((Math.round(cur)%N)+N)%N;
+  if (idx !== active){ active = idx; updateUI(idx); }
+  layout(time);
+  accentCol.lerp(accentTarget, 1-Math.exp(-dt*5));
+  accent.color.copy(accentCol);
+  camera.position.x += (mx*.7 - camera.position.x)*.05;
+  camera.position.y += (-my*.4 - camera.position.y)*.05;
+  camera.lookAt(0,0,0);
+  renderer.render(scene,camera);
+  raf = inView ? requestAnimationFrame(frame) : 0;
+}
+function wake(){ if (!raf && inView) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+new IntersectionObserver(([en]) => {
+  inView = en.isIntersecting;
+  if (inView && !started){ started = true; t0 = performance.now(); setTimeout(()=>document.getElementById('fluo-intro').classList.add('off'), 250); }
+  wake();
+}, {threshold:.05}).observe(section);
+
+window.SoppecFluo = { goTo, colors: COLORS };
+} catch (err) {
+  console.warn('Carrousel 3D indisponible (WebGL) :', err);
+  document.getElementById('fluo-intro').classList.add('off');
+}
+})();

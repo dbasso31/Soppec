@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOPPEC — Le marquage professionnel, en toute confiance</title>
+<meta name="description" content="Soppec formule, fabrique et conditionne des peintures de marquage, de retouche et des produits techniques en aérosol depuis 1962.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,700..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<!-- SVG sprites -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="currentColor"/><path d="M73 17C52 9 27 16 27 35c0 13 12 17 23 20 12 3 21 7 21 17 0 13-16 21-39 16 21 13 52 5 52-17 0-14-12-19-24-22-11-3-19-6-19-14 0-10 14-19 32-18Z" fill="var(--logo-cut,#fff)"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m13.5 13.5 4.5 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 20 20"><path d="M10 18.5s-6-5.6-6-10.2a6 6 0 0 1 12 0c0 4.6-6 10.2-6 10.2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 5.6v5.4M7.3 8.3h5.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2v8M4.5 6.8 8 10.3l3.5-3.5M2.5 11v2.5h11V11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-store" viewBox="0 0 20 20"><path d="M3 3.5h14v4H3zM4.5 7.5v9h11v-9M3 10.5h14M9 16.5v-4h4.5v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header" id="top-header">
+  <div class="wrap header-in">
+    <a class="logo" href="#top" aria-label="SOPPEC — accueil">
+      <svg class="logo-mark"><use href="#i-logo"/></svg>
+      <span class="logo-word">SOPPEC</span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      <a href="#fluo">Produits</a>
+      <a href="#univers">Métiers</a>
+      <a href="#savoir-faire">À propos</a>
+      <a href="#" data-modal="contact">Contact</a>
+      <a href="#actualites" class="nav-box">Ressources</a>
+    </nav>
+    <div class="header-tools">
+      <button class="icon-btn" data-toast="Localisateur de distributeurs : bientôt disponible." aria-label="Trouver un distributeur"><svg><use href="#i-pin"/></svg></button>
+      <button class="icon-btn" id="header-search" aria-label="Rechercher"><svg><use href="#i-search"/></svg></button>
+      <div class="lang">
+        <button class="lang-btn" id="lang-btn" aria-haspopup="true" aria-expanded="false">FR</button>
+        <ul class="lang-menu" id="lang-menu" role="menu">
+          <li><button role="menuitem" data-lang="FR" class="on">Français</button></li>
+          <li><button role="menuitem" data-lang="EN">English</button></li>
+          <li><button role="menuitem" data-lang="DE">Deutsch</button></li>
+          <li><button role="menuitem" data-lang="ES">Español</button></li>
+        </ul>
+      </div>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero" aria-roledescription="carrousel">
+  <div class="hero-slides" id="hero-slides">
+    <div class="hero-slide on" data-img="assets/img/hero-1.jpg" data-pos="70% 30%"></div>
+    <div class="hero-slide" data-img="assets/img/c1.jpg" data-pos="50% 40%"></div>
+    <div class="hero-slide" data-img="assets/img/c3.jpg" data-pos="50% 50%"></div>
+  </div>
+  <svg class="hero-swoosh" viewBox="0 0 1280 912" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M135 0C70 160 160 330 330 450c190 135 380 250 400 462H560C540 760 380 650 220 545 40 425-60 210 20 0Z" fill="#fff" fill-opacity=".22"/>
+    <path d="M690 0h190c-40 90-10 170 110 260 140 105 230 260 220 470-5 80-25 140-50 182h-60c50-90 70-180 40-290-40-140-170-230-290-330C760 220 690 120 690 0Z" fill="#fff" fill-opacity=".14"/>
+  </svg>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="hero-kicker" data-reveal>YOUR PEACE OF MIND.</p>
+      <h1 data-reveal>Le marquage professionnel, en&nbsp;toute&nbsp;confiance</h1>
+      <hr class="hero-rule">
+      <p class="mono violet">Vous recherchez :</p>
+      <p class="hero-ask">un produit, une fiche technique,<br>un article:</p>
+      <form class="search" id="search" role="search" autocomplete="off">
+        <input id="search-input" type="search" placeholder="Rechercher..." aria-label="Rechercher un produit, une fiche technique, un article" aria-controls="search-results" aria-expanded="false">
+        <button type="submit" aria-label="Lancer la recherche"><svg><use href="#i-search"/></svg></button>
+        <ul class="search-results" id="search-results" role="listbox"></ul>
+      </form>
+      <hr class="hero-rule">
+      <div class="hero-foot">
+        <p>Soppec formule, fabrique et conditionne des peintures de marquage, de retouche et des produits techniques en aérosol — avec innovation, performance au juste coût et respect de l’homme et de l’environnement</p>
+        <a class="btn btn-glass" href="#savoir-faire">À propos <svg><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-pager">
+    <button class="sq-btn" id="hero-prev" aria-label="Visuel précédent"><svg><use href="#i-arrow" transform="rotate(180 8 8)"/></svg></button>
+    <span id="hero-count">1/3</span>
+    <button class="sq-btn" id="hero-next" aria-label="Visuel suivant"><svg><use href="#i-arrow"/></svg></button>
+  </div>
+</section>
+
+<!-- ============ NOS UNIVERS (prototype soppec-proto/v2) ============ -->
+<section class="univers" id="univers" aria-labelledby="univers-title">
+  <h2 id="univers-title" class="sr-only">Nos univers : une expertise métier, quatre terrains d’action.</h2>
+  <div class="univers-viewport" id="univers-viewport"><div class="univers-stage" id="univers-stage"></div></div>
+  <!-- version mobile -->
+  <div class="wrap univers-mobile">
+    <p class="mono violet">Nos univers</p>
+    <h2 class="h-xl">Une expertise métier, quatre terrains d’action.</h2>
+    <div class="univers-grid" id="univers-grid"></div>
+    <a class="btn btn-line" href="#univers">Explorer les métiers <svg><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+
+<!-- ============ SAVOIR-FAIRE ============ -->
+<section class="savoir" id="savoir-faire">
+  <svg class="savoir-swoosh" viewBox="0 0 1280 1420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M520 70C210 40-20 170 10 420c25 210 240 320 420 480 90 80 180 80 230 0 60-100-20-230-130-330C410 460 330 330 420 240c110-110 370-60 520 80 170 160 170 420 60 600-120 195-360 260-560 230 260 140 590 90 750-140 190-270 110-640-160-860C900 40 720 85 520 70Z" fill="#fff"/>
+  </svg>
+  <div class="wrap savoir-in">
+    <div class="savoir-left">
+      <p class="mono violet" data-reveal>Notre savoir-faire</p>
+      <h2 class="h-xl" data-reveal>Depuis 1962, des solutions de marquage pensées pour les professionnels.</h2>
+      <a class="btn btn-line" href="#" data-toast="Page « À propos » : à venir dans le prototype." data-reveal>À propos <svg><use href="#i-arrow"/></svg></a>
+      <ul class="stats">
+        <li data-reveal><b class="stat" data-to="60" data-suffix="+">60+</b><span>années d’expertise</span></li>
+        <li data-reveal><b class="stat" data-to="70">70</b><span>pays servis</span></li>
+        <li data-reveal><b class="stat" data-to="30" data-suffix="M">30M</b><span>aérosols produits<br>chaque année</span></li>
+        <li data-reveal><b class="stat" data-to="300">300</b><span>collaborateurs</span></li>
+      </ul>
+    </div>
+    <div class="savoir-right">
+      <figure class="savoir-img" data-reveal><img src="assets/img/savoir.jpg" alt="Un opérateur trace une ligne au sol avec un traceur SOPPEC" loading="lazy"></figure>
+      <p class="savoir-lead" data-reveal>Pionnière du marquage en aérosol, SOPPEC s’est imposée comme une référence grâce à son expertise technique, sa maîtrise de la formulation à la fabrication et sa capacité constante à innover.</p>
+      <p class="savoir-text" data-reveal>Construction, forêt, traçage de lignes ou événementiel : des solutions fiables, performantes et adaptées aux réalités du terrain, avec une même exigence de qualité, de sécurité et de responsabilité.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FLUO TP (prototype soppec-carousel) ============ -->
+<section class="fluo" id="fluo" aria-label="Sélection de produits : Fluo TP">
+  <div class="fluo-bg" aria-hidden="true"><svg viewBox="0 0 1278 877" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="fluo-blob" x1="0" y1="0" x2="0" y2="877" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset=".4" stop-color="#000" stop-opacity=".38"/><stop offset=".75" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
+    <path fill="#000" fill-opacity=".24" d="M0 0H540C500 40 476 90 477 145C480 270 570 390 700 500C860 630 1020 720 1072 877H385C340 800 250 740 150 668C90 625 40 580 0 530Z"/>
+    <path fill="url(#fluo-blob)" d="M540 0H1035C1140 60 1225 170 1278 290V640C1100 640 850 560 700 470C560 385 478 270 477 145C477 90 500 40 540 0Z"/>
+  </svg></div>
+  <canvas class="fluo-gl" id="fluo-gl" aria-label="Carrousel 3D des traceurs Fluo TP : glissez, ou utilisez les flèches"></canvas>
+  <header class="fhud fhead"><div class="fkicker">Selection de produits</div><h2>Fluo TP</h2></header>
+  <a class="fhud fbtn fexplore" href="#" data-toast="Catalogue produits en ligne : à venir dans le prototype.">Explorer les produits <span>→</span></a>
+  <div class="fhud fproduct"><h3>Traceurs de chantier fluorescent FLUO TP</h3><p id="fluo-sub">Le traceur iconique de Soppec</p><a class="fbtn" href="#" id="fluo-details">Voir les détails</a></div>
+  <div class="fhud fnext"><small>à suivre :</small>Peinture de traçage<br>pour gazon</div>
+  <button class="fhud fprev" id="fluo-prev" aria-label="Précédent">←</button>
+  <div class="fhud fpager"><span>1/4</span><button class="fbtn" id="fluo-next" aria-label="Suivant">→</button></div>
+  <div class="fintro" id="fluo-intro"><span>SOPPEC</span></div>
+  <noscript><p class="fnoscript">Activez JavaScript pour voir le carrousel 3D.</p></noscript>
+</section>
+
+<!-- ============ CATALOGUE ============ -->
+<section class="catalogue" id="catalogue">
+  <div class="wrap catalogue-in">
+    <div class="catalogue-visual" id="catalogue-visual" data-reveal>
+      <img src="assets/img/catalogue.jpg" alt="Couverture du catalogue SOPPEC Construction" loading="lazy">
+    </div>
+    <div class="catalogue-copy">
+      <h2 class="h-xl" data-reveal>Découvrez tout<br>le catalogue.</h2>
+      <p class="catalogue-sub" data-reveal>Des Traceurs aux Poignées de marquages, les pochoirs, les accessoires...</p>
+      <button class="btn btn-dark" data-download data-reveal>Télécharger le Catalogue <svg><use href="#i-download"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACTUALITÉS ============ -->
+<section class="news" id="actualites">
+  <div class="wrap">
+    <div class="news-head">
+      <div><p class="mono pink" data-reveal>À la une</p><h2 class="h-lg" data-reveal>Actualités :</h2></div>
+      <a class="btn btn-line" href="#" data-toast="Page « Actualités » : à venir dans le prototype.">Toutes les Actualités <svg><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="news-grid" id="news-grid"></div>
+  </div>
+</section>
+
+<!-- ============ EN BREF ============ -->
+<section class="brief" id="en-bref">
+  <div class="wrap">
+    <p class="mono violet" data-reveal>En bref</p>
+    <ul class="brief-grid">
+      <li data-reveal><svg viewBox="0 0 32 32"><path d="M5 27V15h7v12M12 27V7h8v20M20 27V12h7v15M3 27h26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Leader Européen sur son secteur</span></li>
+      <li data-reveal><svg viewBox="0 0 32 32"><path d="M16 3 6 7v8c0 7 4.5 11.5 10 14 5.5-2.5 10-7 10-14V7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="16" cy="15.5" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 12.8v5.4M13.3 15.5h5.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Des produits Ultra sécurisés</span></li>
+      <li data-reveal><svg viewBox="0 0 32 32"><path d="M27 13A11.5 11.5 0 0 0 6.5 8.5M5 19a11.5 11.5 0 0 0 20.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M6 4v5h5M26 28v-5h-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 11.5c-.6-1-1.9-1.6-3.5-1.6-2 0-3.4 1.1-3.4 2.7 0 3.7 7 1.9 7 5.6 0 1.6-1.5 2.8-3.6 2.8-1.7 0-3-.7-3.6-1.8M16 8v16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Une rentabilité garantie</span></li>
+      <li data-reveal><svg viewBox="0 0 32 32"><path d="M16 4a12 12 0 1 1-8.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1.5 3.2"/><path d="M16 4a12 12 0 0 0-8.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="m10.5 10.5 6.3 6.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16.8" cy="16.8" r="1.6" fill="currentColor"/></svg><span>Des délais d’expédition courts 24h en moyenne</span></li>
+      <li data-reveal><svg viewBox="0 0 32 32"><path d="M6 17v-2a10 10 0 0 1 20 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="16" width="5" height="8" rx="2" fill="currentColor"/><rect x="23" y="16" width="5" height="8" rx="2" fill="currentColor"/><path d="M11 13c2-2 8-2 10 0M13 19c1.8 1.4 4.2 1.4 6 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M25.5 24c0 2.5-3 4-7 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Un service client réactif et à l’écoute</span></li>
+      <li data-reveal><svg viewBox="0 0 32 32"><circle cx="11" cy="5" r="2" fill="currentColor"/><path d="M11 7v3M5 10h22v5H5zM8 15v12M24 15v12M8 21h16M14 15v6M19 15v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Leader Européen sur son secteur</span></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer" id="contact">
+  <svg class="footer-swoosh" viewBox="0 0 1280 960" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <path d="M640 360C300 340 180 560 230 760c40 160 140 200 190 200h-120C180 900 110 760 130 600 165 330 420 300 640 300c330 0 530 140 590 380 30 120 20 210 0 280h-60c30-80 40-170 10-260-60-190-240-330-540-340Z" fill="#000" fill-opacity=".22"/>
+    <path d="M880 470c-170 10-260 120-230 250 30 140 170 200 320 240h300V660C1240 540 1090 460 880 470Z" fill="#000" fill-opacity=".18"/>
+  </svg>
+  <div class="wrap">
+    <div class="cta-grid">
+      <article class="cta-card" data-reveal>
+        <h3>Vous souhaitez nous parler ?</h3>
+        <p>Nos experts sont disponibles pour vous guider sur les applications complexes et chantiers d’envergure.</p>
+        <button class="btn btn-ghost" data-modal="contact">Nous contacter <svg><use href="#i-arrow"/></svg></button>
+      </article>
+      <article class="cta-card" data-reveal>
+        <h3>Notre catalogue produit</h3>
+        <p>Le catalogue complet de nos gammes de produits est disponible en ligne dans la section <a href="#fluo">Produits</a> ou en téléchargement PDF ci dessous.</p>
+        <button class="btn btn-ghost" data-download>Catalogue <svg><use href="#i-download"/></svg></button>
+      </article>
+      <article class="cta-card light" data-reveal>
+        <h3>Devenir un Distributeur</h3>
+        <p>Rejoindre l’aventure Soppec, référencer la marque et bénéficier d’exclusivités</p>
+        <button class="btn btn-line" data-modal="distributeur">Devenir un Distributeur <svg class="i20"><use href="#i-store"/></svg></button>
+      </article>
+    </div>
+
+    <div class="footer-main">
+      <div class="footer-brand">
+        <svg class="footer-mark" style="--logo-cut:#1e1d21"><use href="#i-logo"/></svg>
+        <div class="footer-word">SOPPEC</div>
+        <div class="footer-tag">YOUR PEACE OF MIND</div>
+        <p>des solutions fiables pour<br>les professionnels.</p>
+      </div>
+      <nav class="footer-col"><p class="mono">Menu</p><a href="#fluo">Produits</a><a href="#univers">Métiers</a><a href="#savoir-faire">À propos</a><a href="#actualites">Ressources</a></nav>
+      <nav class="footer-col"><p class="mono">Reseaux</p><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></nav>
+      <nav class="footer-col"><p class="mono">Nous rejoindre</p><a href="#" data-modal="distributeur">Devenir distributeur</a><a href="#" data-modal="contact">Contact</a></nav>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 SOPPEC</span>
+      <span class="legal"><a href="#" data-toast="Plan du site : à venir.">Plan du site</a> · <a href="#" data-toast="Déclaration d’accessibilité : à venir.">Accessibilité AA</a> · <a href="#" data-toast="Mentions légales : à venir.">Mentions légales</a> · <a href="#" data-toast="Politique de confidentialité : à venir.">Confidentialité</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ MODALES ============ -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box">
+    <button class="modal-close icon-btn" data-close aria-label="Fermer"><svg><use href="#i-close"/></svg></button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/three.min.js"></script>
+<script src="assets/js/masks.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/univers.js"></script>
+<script src="assets/js/fluo.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
