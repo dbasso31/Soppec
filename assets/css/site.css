@@ -188,6 +188,9 @@ svg{display:block}
 .fpager .fbtn{width:42px;height:40px;font-size:15px}
 .fprev{left:calc(10.9% + 8px);bottom:calc(88 * var(--u));width:40px;height:40px;color:#fff;opacity:.35;font-size:15px;transition:opacity .2s}
 .fprev:hover{opacity:1}
+.fhead h2,.fproduct,.fnext{transition:opacity .35s ease,transform .45s var(--ease)}
+.fluo.fswapping .fhead h2,.fluo.fswapping .fproduct,.fluo.fswapping .fnext{opacity:0;transform:translateY(10px)}
+.fluo.fswapping .fproduct{transform:translate(-50%,10px)}
 .fintro{position:absolute;inset:0;background:#000;z-index:9;display:grid;place-items:center;transition:opacity 1s .2s;pointer-events:none}
 .fintro.off{opacity:0}
 .fintro span{font:700 11px var(--mono);letter-spacing:.4em;color:#888}

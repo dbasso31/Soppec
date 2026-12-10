@@ -11,7 +11,7 @@ const section = document.getElementById('fluo');
 if (!section || !window.THREE) return;
 try {
 /* ---------- Data ---------- */
-const COLORS = [
+const FLUO = [
   {a:'Jaune',  b:'Fluo', hex:'#ffe600'},
   {a:'Orange', b:'Fluo', hex:'#ff5a00'},
   {a:'Rouge',  b:'Fluo', hex:'#e8141c'},
@@ -23,7 +23,16 @@ const COLORS = [
   {a:'Blanc',  b:'Fluo', hex:'#f2f2f2'},
   {a:'Noir',   b:'Fluo', hex:'#1a1a1d'},
 ];
-const N = COLORS.length, STEP = Math.PI * 2 / N;
+const TRACING = [
+  {a:'Bleu',  hex:'#3b52c8'},
+  {a:'Jaune', hex:'#f0dc12'},
+  {a:'Gris',  hex:'#a3a3a6'},
+  {a:'Noir',  hex:'#1f1f22'},
+  {a:'Rouge', hex:'#e2412b'},
+  {a:'Blanc', hex:'#efefef'},
+  {a:'Vert',  hex:'#1f9d55'},
+];
+let COLORS = FLUO, N = COLORS.length, STEP = Math.PI * 2 / N;
 
 /* ---------- Renderer / scene ---------- */
 const canvas = document.getElementById('fluo-gl');
@@ -187,22 +196,49 @@ function buildCan(hex){
   g.position.y = -3.1;
   return {obj:g, mats:[metal,label,band,cap]};
 }
+/* ---------- TRACING PRO : corps fin, étiquette déroulée depuis la photo produit, capot transparent ---------- */
+const tracingTex = new THREE.TextureLoader().load('assets/img/tracing/label.jpg', () => wake && wake());
+tracingTex.encoding = THREE.sRGBEncoding; tracingTex.anisotropy = maxAniso; tracingTex.wrapS = THREE.RepeatWrapping; tracingTex.offset.x = .5;
+const tpBodyGeo  = new THREE.LatheGeometry([[0,.2],[.8,.2],[.92,.04],[.97,0],[.995,.1],[.995,8.4],[.96,8.48],[0,8.48]].map(p=>V(...p)), 64);
+const tpLabelGeo = new THREE.CylinderGeometry(1.004,1.004,8.45,128,1,true); tpLabelGeo.translate(0,8.45/2,0);
+const tpRingGeo  = new THREE.CylinderGeometry(1.012,1.012,.17,64,1,true); tpRingGeo.translate(0,8.53,0);
+const tpDomePts = [V(.001,8.6),V(.88,8.6),V(.88,8.7)]; for (let i=1;i<=16;i++){ const a=i/16*Math.PI/2; tpDomePts.push(V(Math.max(.001,.3+.58*Math.cos(a)), 8.7+.45*Math.sin(a))); }
+const tpDomeGeo  = new THREE.LatheGeometry(tpDomePts, 64);
+const tpNozGeo   = new THREE.LatheGeometry([[0,9.1],[.42,9.1],[.42,9.2],[.2,9.26],[.15,9.3],[.15,9.62],[.22,9.64],[.22,9.78],[0,9.78]].map(p=>V(...p)), 32);
+const tpCapPts = [V(1.0,8.55),V(1.0,9.74)]; for (let i=1;i<=8;i++){ const a=i/8*Math.PI/2; tpCapPts.push(V(.88+.12*Math.cos(a), 9.74+.18*Math.sin(a))); } tpCapPts.push(V(.001,9.92));
+const tpCapGeo   = new THREE.LatheGeometry(tpCapPts, 64);
+function buildTracing(hex){
+  const metal = mat(THREE.MeshStandardMaterial,{color:0xd6d8dc,metalness:1,roughness:.22}, 1.25);
+  const label = mat(THREE.MeshPhysicalMaterial,{map:tracingTex,roughness:.34,metalness:.2,clearcoat:.6,clearcoatRoughness:.25}, .9);
+  const dome  = mat(THREE.MeshPhysicalMaterial,{color:new THREE.Color(hex),roughness:.4,metalness:0,clearcoat:.6,clearcoatRoughness:.2}, .6);
+  const noz   = mat(THREE.MeshStandardMaterial,{color:0x6c6c70,roughness:.5,metalness:.1}, 1);
+  const cap   = mat(THREE.MeshPhysicalMaterial,{color:0xffffff,roughness:.06,metalness:0,clearcoat:1,clearcoatRoughness:.05,transparent:true,opacity:.1,depthWrite:false}, 1.1);
+  const capMesh = new THREE.Mesh(tpCapGeo,cap); capMesh.renderOrder = 2;
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(tpBodyGeo,metal), new THREE.Mesh(tpLabelGeo,label), new THREE.Mesh(tpRingGeo,metal), new THREE.Mesh(tpDomeGeo,dome), new THREE.Mesh(tpNozGeo,noz), capMesh);
+  g.scale.setScalar(.6); g.position.y = -2.75;
+  return {obj:g, mats:[metal,label,dome,noz,cap]};
+}
 function setBright(can, b){
   for (const m of can.mats){ m.color.copy(m.userData.col).multiplyScalar(b); m.envMapIntensity = m.userData.env * b; }
 }
 
 /* ---------- Ring of cans ---------- */
 const ring = new THREE.Group(); ring.rotation.z = .07; ring.position.y = .23; scene.add(ring);
-const cans = COLORS.map((c,i) => {
-  const can = buildCan(c.hex);
-  const pivot = new THREE.Group(), spin = new THREE.Group(), pos = new THREE.Group();
-  spin.add(can.obj); pivot.add(spin); pos.add(pivot); ring.add(pos);
-  pos.userData.i = i;
-  return {...can, pos, pivot, spin, i};
-});
+function makeCans(colors, build){
+  return colors.map((c,i) => {
+    const can = build(c.hex);
+    const pivot = new THREE.Group(), spin = new THREE.Group(), pos = new THREE.Group();
+    spin.add(can.obj); pivot.add(spin); pos.add(pivot);
+    pos.userData.i = i;
+    return {...can, pos, pivot, spin, i};
+  });
+}
+let cans = makeCans(FLUO, buildCan);
+cans.forEach(c => ring.add(c.pos));
 
 /* ---------- Carousel state ---------- */
-let cur = 0, target = 0, active = -1, t0 = performance.now();
+let cur = 0, target = 0, active = -1, t0 = performance.now(), swapK = 1;
 const wrap = d => ((d + N/2) % N + N) % N - N/2;
 const smooth = (a,b,x) => { x = Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); };
 const accentCol = new THREE.Color(COLORS[0].hex), accentTarget = new THREE.Color(COLORS[0].hex);
@@ -220,27 +256,67 @@ function layout(time){
     const appear = Math.min(1, Math.max(0,(intro - ad*.12)/.9));
     const back = 1 - smooth(2.7, 3.7, ad);
     const e = 1 - Math.pow(1-appear,3);
-    c.pos.scale.setScalar(Math.max(.0001, e * back * (1 + .04*Math.exp(-d*d*2))));
-    c.pos.visible = e*back > .002;
+    c.pos.scale.setScalar(Math.max(.0001, swapK * e * back * (1 + .04*Math.exp(-d*d*2))));
+    c.pos.visible = swapK*e*back > .002;
   });
 }
 
-/* ---------- UI ---------- */
+/* ---------- UI : deux gammes, la flèche du pager passe de l'une à l'autre ---------- */
+const nameOf = c => c.b ? `${c.a} ${c.b === 'Ciel' ? 'ciel' : 'fluo'}` : c.a;
+const LINES = [
+  { key:'fluo', title:'Fluo TP', product:'Traceurs de chantier fluorescent FLUO TP', colors:FLUO, build:buildCan,
+    sub:c => `Le traceur iconique de Soppec — ${nameOf(c)}` },
+  { key:'tracing', title:'TRACING PRO', product:'Peinture de marquage au sol TRACING PRO', colors:TRACING, build:buildTracing,
+    sub:c => `Le traceur de lignes Soppec Line — ${nameOf(c)}` },
+];
+LINES[0].cans = cans;
+let line = 0, swap = null, pending = null;
+const $q = sel => section.querySelector(sel);
 const sub = document.getElementById('fluo-sub');
 function updateUI(idx){
   const c = COLORS[idx];
-  accentTarget.set(c.hex === '#1a1a1d' ? '#8a8a96' : c.hex);
-  sub.textContent = `Le traceur iconique de Soppec — ${c.a}${c.b === 'Ciel' ? ' ciel' : ' fluo'}`;
+  accentTarget.set(c.hex === '#1a1a1d' || c.hex === '#1f1f22' ? '#8a8a96' : c.hex);
+  sub.textContent = LINES[line].sub(c);
+}
+function updateLineUI(){
+  const L = LINES[line], nx = LINES[(line+1) % LINES.length];
+  $q('.fhead h2').textContent = L.title;
+  $q('.fproduct h3').textContent = L.product;
+  $q('.fnext').innerHTML = `<small>à suivre :</small>${nx.product.replace(/ (\S+ \S+)$/, '<br>$1')}`;
+  $q('.fpager span').textContent = `${line+1}/${LINES.length}`;
+  section.setAttribute('aria-label', 'Sélection de produits : ' + L.title);
+  $q('#fluo-next').setAttribute('aria-label', 'Gamme suivante : ' + nx.title);
+  $q('#fluo-prev').setAttribute('aria-label', 'Gamme précédente : ' + LINES[(line-1+LINES.length) % LINES.length].title);
+}
+function setLine(n){
+  cans.forEach(c => ring.remove(c.pos));
+  line = n; const L = LINES[line];
+  if (!L.cans) L.cans = makeCans(L.colors, L.build);
+  cans = L.cans; COLORS = L.colors; N = COLORS.length; STEP = Math.PI * 2 / N;
+  cans.forEach(c => ring.add(c.pos));
+  cur = target = pending !== null ? pending : 0; pending = null; active = -1;
+  t0 = performance.now(); swapK = 1;               // rejoue l'apparition en cascade
+  updateLineUI();
+  section.classList.remove('fswapping');
+}
+function switchLine(dir){
+  if (swap) return;
+  swap = { t: performance.now(), to: (line + dir + LINES.length) % LINES.length };
+  section.classList.add('fswapping'); wake();
 }
 function go(delta){ target = Math.round(target) + delta; wake(); }
-function goTo(i){ const d = wrap(i - (((Math.round(target)%N)+N)%N)); target = Math.round(target) + d; wake(); }
-document.getElementById('fluo-next').onclick = () => go(1);
-document.getElementById('fluo-prev').onclick = () => go(-1);
+function goTo(i, key){
+  const n = key ? LINES.findIndex(L => L.key === key) : line;
+  if (n > -1 && n !== line){ pending = i; if (!swap) switchLine(n - line); else swap.to = n; return; }
+  const d = wrap(i - (((Math.round(target)%N)+N)%N)); target = Math.round(target) + d; wake();
+}
+document.getElementById('fluo-next').onclick = () => switchLine(1);
+document.getElementById('fluo-prev').onclick = () => switchLine(-1);
 document.getElementById('fluo-details').addEventListener('click', e => {
   e.preventDefault();
-  const c = COLORS[active];
-  window.SoppecUI && SoppecUI.product(c);
+  window.SoppecUI && SoppecUI.product(COLORS[active], LINES[line]);
 });
+updateLineUI();
 let inView = false;
 addEventListener('keydown', e => {
   if (!inView || /input|textarea|select/i.test(document.activeElement.tagName) || document.querySelector('.modal:not([hidden])')) return;
@@ -276,7 +352,7 @@ canvas.addEventListener('pointerup', e => {
     ndc.set(u*2-1, -(v*2-1)); ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObjects(cans.map(c=>c.pos), true)[0];
     if (hit){ let o = hit.object; while (o && o.userData.i === undefined) o = o.parent;
-      if (o){ const dd = wrap(o.userData.i - Math.round(cur)); if (dd) target = Math.round(cur) + dd; else window.SoppecUI && SoppecUI.product(COLORS[o.userData.i]); } }
+      if (o){ const dd = wrap(o.userData.i - Math.round(cur)); if (dd) target = Math.round(cur) + dd; else window.SoppecUI && SoppecUI.product(COLORS[o.userData.i], LINES[line]); } }
   } else {
     target = Math.round(cur + Math.max(-2,Math.min(2,vel*.25)));
   }
@@ -299,6 +375,7 @@ let last = performance.now(), raf = 0, started = false;
 function frame(now){
   const dt = Math.min(.05,(now-last)/1000); last = now;
   const time = (now - t0)/1000;
+  if (swap){ const u = Math.min(1, (now - swap.t) / 420); swapK = 1 - u*u*(3-2*u); if (u >= 1){ const to = swap.to; swap = null; setLine(to); } }
   if (!drag) cur += (target - cur) * (1 - Math.exp(-dt*5.2));
   const idx = ((Math.round(cur)%N)+N)%N;
   if (idx !== active){ active = idx; updateUI(idx); }
@@ -318,7 +395,7 @@ new IntersectionObserver(([en]) => {
   wake();
 }, {threshold:.05}).observe(section);
 
-window.SoppecFluo = { goTo, colors: COLORS };
+window.SoppecFluo = { goTo, switchLine, lines: LINES };
 } catch (err) {
   console.warn('Carrousel 3D indisponible (WebGL) :', err);
   document.getElementById('fluo-intro').classList.add('off');

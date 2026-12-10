@@ -37,10 +37,12 @@ window.SOPPEC = (() => {
   ];
 
   const fluoColors = ['Jaune','Orange','Rouge','Rose','Violet','Bleu','Bleu ciel','Vert','Blanc','Noir'];
+  const tracingColors = ['Bleu','Jaune','Gris','Noir','Rouge','Blanc','Vert'];
 
   /* index de recherche : type, libellé, mots-clés, action */
   const index = [
-    ...fluoColors.map((c,i) => ({ type:'Produit', label:`FLUO TP ${c} fluo — traceur de chantier`, kw:'traceur chantier fluo tp aérosol btp '+c, act:{fluo:i} })),
+    ...fluoColors.map((c,i) => ({ type:'Produit', label:`FLUO TP ${c} fluo — traceur de chantier`, kw:'traceur chantier fluo tp aérosol btp '+c, act:{fluo:i, line:'fluo'} })),
+    ...tracingColors.map((c,i) => ({ type:'Produit', label:`TRACING PRO ${c} — peinture de marquage au sol`, kw:'tracing pro peinture marquage sol ligne traçage line '+c, act:{fluo:i, line:'tracing'} })),
     { type:'Produit', label:'GEO TP — traceur pour géomètres', kw:'geo tp traceur géomètre topographie réseaux', act:{news:'geo-tp'} },
     { type:'Produit', label:'Peinture de traçage pour gazon', kw:'gazon sport terrain ligne traçage peinture', act:{section:'univers'} },
     { type:'Produit', label:'Poignées de marquage', kw:'poignée canne accessoire marquage', act:{section:'catalogue'} },

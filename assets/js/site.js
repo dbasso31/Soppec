@@ -145,7 +145,7 @@ document.addEventListener('click', e => { if (!form.contains(e.target)) list.cla
 function goSection(id){ document.getElementById(id).scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); }
 function act(a){
   list.classList.remove('open'); input.blur();
-  if (a.fluo !== undefined){ goSection('fluo'); setTimeout(() => window.SoppecFluo && SoppecFluo.goTo(a.fluo), 500); }
+  if (a.fluo !== undefined){ goSection('fluo'); setTimeout(() => window.SoppecFluo && SoppecFluo.goTo(a.fluo, a.line), 500); }
   else if (a.news) openNews(a.news);
   else if (a.section) goSection(a.section);
   else if (a.modal) openForm(a.modal);
@@ -215,15 +215,23 @@ function openForm(kind){
     $('.modal-close', modal).focus();
   });
 }
-function product(c){
-  const name = `${c.a} ${c.b === 'Ciel' ? 'ciel' : 'fluo'}`;
-  openModal(`<p class="mono violet">Fluo TP · ${name}</p><h2 id="modal-title">Traceur de chantier fluorescent FLUO TP</h2>
+function product(c, L){
+  const tracing = L && L.key === 'tracing';
+  const name = c.b ? `${c.a} ${c.b === 'Ciel' ? 'ciel' : 'fluo'}` : c.a;
+  const title = L ? L.product : 'Traceurs de chantier fluorescent FLUO TP';
+  const lead = tracing
+    ? 'Peinture aérosol de traçage de lignes Soppec Line : terrains de sport, parkings, entrepôts et voiries.'
+    : 'Le traceur iconique de Soppec : marquage temporaire très haute visibilité pour chantiers BTP, réseaux et terrassement.';
+  const pts = tracing
+    ? ['Tracé net et régulier, au chariot ou à la main', 'Usage intérieur et extérieur', 'Haute résistance au passage', 'Certifié NSF']
+    : ['Visibilité jusqu’à 12 mois en extérieur', 'Valve 360°, utilisation tête en bas', 'Tous supports : terre, gravier, enrobé, béton', 'Aérosol 500 ml — carton de 12'];
+  openModal(`<p class="mono violet">${L ? L.title : 'Fluo TP'} · ${name}</p><h2 id="modal-title">${title}</h2>
     <div style="display:flex;align-items:center;gap:14px;margin:6px 0 18px"><span style="width:34px;height:34px;border-radius:50%;background:${c.hex};box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)"></span><b>${name}</b></div>
-    <p class="lead">Le traceur iconique de Soppec : marquage temporaire très haute visibilité pour chantiers BTP, réseaux et terrassement.</p>
-    <article><p>• Visibilité jusqu’à 12 mois en extérieur<br>• Valve 360°, utilisation tête en bas<br>• Tous supports : terre, gravier, enrobé, béton<br>• Aérosol 500 ml — carton de 12</p></article>
+    <p class="lead">${lead}</p>
+    <article><p>${pts.map(p => '• ' + p).join('<br>')}</p></article>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px">
       <button class="btn btn-dark" data-modal="contact">Demander un devis ${arrow}</button>
-      <button class="btn btn-line" data-toast="Fiche technique FLUO TP : disponible dans la version finale.">Fiche technique <svg><use href="#i-download"/></svg></button>
+      <button class="btn btn-line" data-toast="Fiche technique ${tracing ? 'TRACING PRO' : 'FLUO TP'} : disponible dans la version finale.">Fiche technique <svg><use href="#i-download"/></svg></button>
     </div>`);
 }
 window.SoppecUI = { toast, product, openNews, openForm };
