@@ -65,7 +65,7 @@ const H=381;
 
 /* ===== courbes ===== */
 const clamp=v=>v<0?0:v>1?1:v;
-const spring=u=>{if(u<=0)return 0;if(u>=1)return 1;const t=u*.7,z=.55,w=17,wd=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t));};
+const spring=u=>{if(u<=0)return 0;if(u>=1)return 1;const t=u*.7,z=.72,w=17,wd=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t));};
 const outC=u=>1-Math.pow(1-clamp(u),3), inC=u=>Math.pow(clamp(u),3);
 
 /* ===== construction ===== */
