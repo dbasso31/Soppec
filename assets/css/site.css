@@ -52,8 +52,7 @@ svg{display:block}
 .site-header{transition:background .35s,height .35s,transform .45s var(--ease)}
 .header-in{height:100%;display:flex;align-items:center;gap:24px}
 .logo{display:flex;align-items:center;gap:8px;margin-right:auto}
-.logo-mark{width:28px;height:28px;color:var(--ink)}
-.logo-word{font:900 21px/1 var(--wide);font-stretch:125%;letter-spacing:.02em}
+.logo-full{width:154px;height:29px;color:#202020}
 .main-nav{display:flex;align-items:center;gap:32px;font-weight:600;font-size:14px}
 .main-nav a{position:relative;padding:6px 0}
 .main-nav a:not(.nav-box)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
@@ -251,8 +250,8 @@ svg{display:block}
 .cta-card.light{background:#fff;color:var(--ink);border-color:#fff}
 .cta-card.light p{color:var(--ink-2)}
 .footer-main{display:grid;grid-template-columns:410px 1fr 1fr 1.4fr;margin-top:124px;padding-bottom:62px;border-bottom:1px solid rgba(255,255,255,.1)}
-.footer-mark{width:44px;height:44px;margin-left:62px;color:#fff}
-.footer-word{margin-top:8px;font:900 31px/1 var(--wide);font-stretch:125%;letter-spacing:.02em}
+.footer-mark{width:46px;height:46px;margin-left:58px;color:#fff}
+.footer-word{display:block;margin-top:12px;width:166px;height:24px;color:#fff}
 .footer-tag{margin-top:6px;font:800 12px/1 var(--wide);font-stretch:125%;letter-spacing:.01em}
 .footer-brand p{margin-top:38px;font-size:14px;line-height:1.5;color:#e5e5e5}
 .footer-col{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
