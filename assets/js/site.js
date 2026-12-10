@@ -269,3 +269,9 @@ function count(el){
   })(t0);
 }
 })();
+
+/* catalogue : sur écran tactile, un toucher entrouvre la couverture */
+(function(){
+  const cv = document.getElementById('catalogue-visual');
+  if (cv && matchMedia('(hover: none)').matches) cv.addEventListener('click', () => cv.classList.toggle('open'));
+})();

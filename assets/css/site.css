@@ -203,9 +203,30 @@ svg{display:block}
 /* ---------- catalogue ---------- */
 .catalogue{background:#f7f8fa;padding:40px 0 60px;overflow:hidden}
 .catalogue-in{display:grid;grid-template-columns:470px 1fr;gap:60px;align-items:center}
-.catalogue-visual{perspective:1200px}
-.catalogue-visual img{width:100%;max-width:420px;mix-blend-mode:multiply;transition:transform .9s var(--ease);transform-origin:50% 60%}
-.catalogue-visual:hover img{transform:rotateX(8deg) rotateY(-10deg) translateY(-6px) scale(1.03)}
+/* catalogue en 3D : couverture qui s'entrouvre au survol */
+.catalogue-visual{perspective:1400px;perspective-origin:50% 0;height:330px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.book{position:relative;width:212px;height:300px;transform-style:preserve-3d;transform:rotateX(56deg) rotateZ(-33deg) translate(10px,-24px);transition:transform 1s var(--ease)}
+.book>*{position:absolute;inset:0;transform-style:preserve-3d}
+.book-shadow{background:rgba(20,20,30,.35);filter:blur(14px);transform:translateZ(-2px) translate(10px,12px);transition:transform 1s var(--ease),opacity 1s}
+.book-block{background:#fff;transform:translateZ(0);box-shadow:inset -1px 0 0 #e6e6ea}
+.book-block::before,.book-block::after{content:"";position:absolute;background:repeating-linear-gradient(90deg,#fbfbfc 0 1px,#e9e9ee 1px 2px)}
+.book-block::after{left:0;right:0;top:100%;height:7px;transform-origin:top;transform:rotateX(-90deg);background:repeating-linear-gradient(0deg,#fbfbfc 0 1px,#e2e2e8 1px 2px)}
+.book-block::before{top:0;bottom:0;left:100%;width:7px;transform-origin:left;transform:rotateY(90deg);background:repeating-linear-gradient(90deg,#fbfbfc 0 1px,#e2e2e8 1px 2px)}
+.book-page{background:#fff;padding:20px 18px;transform:translateZ(6.5px);font-size:9px;line-height:1.35;color:var(--ink);overflow:hidden}
+.book-page .mono{color:var(--violet);font-size:8px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.book-page ol{list-style:none;padding:0;margin:0}
+.book-page li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #ececf0;font-weight:600}
+.book-page li i{font-style:normal;color:#8a8a96}
+.book-page img{position:absolute;left:18px;right:18px;bottom:20px;width:calc(100% - 36px);height:86px;object-fit:cover}
+.book-cover{transform-origin:0 50%;transform:translateZ(7px) rotateY(0);transition:transform 1s var(--ease)}
+.book-cover img{width:100%;height:100%;object-fit:cover;backface-visibility:hidden;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.book-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,.22),rgba(255,255,255,0) 40%);opacity:0;transition:opacity 1s var(--ease);backface-visibility:hidden}
+.book-cover-in{position:absolute;inset:0;background:#f1f1f4;transform:rotateY(180deg);backface-visibility:hidden}
+.catalogue-visual:hover .book,.catalogue-visual.open .book{transform:rotateX(53deg) rotateZ(-31deg) translate(10px,-26px) translateZ(6px)}
+.catalogue-visual:hover .book-cover,.catalogue-visual.open .book-cover{transform:translateZ(7px) rotateY(-28deg)}
+.catalogue-visual:hover .book-cover::after,.catalogue-visual.open .book-cover::after{opacity:1}
+.catalogue-visual:hover .book-shadow,.catalogue-visual.open .book-shadow{transform:translateZ(-2px) translate(18px,22px)}
+@media (prefers-reduced-motion:reduce){.book,.book-cover,.book-shadow{transition:none}}
 .catalogue-sub{margin-top:30px;max-width:500px;font-weight:700;font-size:22px;line-height:1.3;letter-spacing:-.01em}
 .catalogue .btn-dark{margin-top:44px;height:58px}
 
