@@ -50,21 +50,44 @@ $('#header-search').addEventListener('click', () => {
   setTimeout(() => $('#search-input').focus({preventScroll:true}), reduce ? 0 : 450);
 });
 
-/* ---------- hero : diaporama ---------- */
+/* ---------- hero : diaporama (translation horizontale + masque oblique) ---------- */
 const slides = $$('.hero-slide');
-slides.forEach(s => {
-  s.innerHTML = `<div class="blur" style="background-image:url('${s.dataset.img}')"></div><div class="sharp" style="background-image:url('${s.dataset.img}');background-position:${s.dataset.pos}"></div>`;
-});
-let slide = 0, slideT;
-function show(i){
-  slide = (i + slides.length) % slides.length;
-  slides.forEach((s,k) => s.classList.toggle('on', k === slide));
+let slide = 0, slideT, busy = false;
+/* masque à bords inclinés de 15 % : l / r = position en bas du bord gauche / droit */
+const poly = (l, r) => `polygon(${l+15}% 0%, ${r+15}% 0%, ${r}% 100%, ${l}% 100%)`;
+function show(i, dir = 1){
+  i = (i + slides.length) % slides.length;
+  if (i === slide || busy) return;
+  const inc = slides[i], out = slides[slide], im = inc.querySelector('img'), om = out.querySelector('img');
+  if (reduce){ out.classList.remove('on'); inc.classList.add('on'); }
+  else {
+    busy = true;
+    // départ, sans transition : la nouvelle image est masquée hors champ et décalée
+    inc.classList.remove('anim'); inc.style.clipPath = dir > 0 ? poly(100, 130) : poly(-45, -15);
+    im.style.transform = `translateX(${dir*22}%) scale(1.08)`;
+    inc.classList.add('on'); out.classList.remove('on'); out.classList.add('out', 'anim');
+    inc.getBoundingClientRect();
+    // arrivée : le masque balaie l'écran, l'image glisse en place, l'ancienne recule
+    inc.classList.add('anim'); inc.style.clipPath = poly(-15, 100);
+    im.style.transform = 'translateX(0) scale(1)';
+    om.style.transform = `translateX(${-dir*14}%) scale(1.02)`; om.style.filter = 'brightness(.75)';
+    setTimeout(() => {
+      out.classList.remove('out', 'anim'); om.style.transform = ''; om.style.filter = '';
+      inc.classList.remove('anim'); inc.style.clipPath = ''; busy = false;
+    }, 1300);
+  }
+  slide = i;
   $('#hero-count').textContent = `${slide+1}/${slides.length}`;
-  clearInterval(slideT); if (!reduce) slideT = setInterval(() => show(slide+1), 7000);
+  restart();
 }
-$('#hero-prev').onclick = () => show(slide-1);
-$('#hero-next').onclick = () => show(slide+1);
-show(0);
+function restart(){ clearInterval(slideT); if (!reduce) slideT = setInterval(() => show(slide+1, 1), 7000); }
+$('#hero-prev').onclick = () => show(slide-1, -1);
+$('#hero-next').onclick = () => show(slide+1, 1);
+/* swipe sur mobile */
+let sx = null;
+$('#hero').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true});
+$('#hero').addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) dx < 0 ? show(slide+1, 1) : show(slide-1, -1); sx = null; });
+restart();
 
 /* ---------- recherche ---------- */
 const form = $('#search'), input = $('#search-input'), list = $('#search-results');
