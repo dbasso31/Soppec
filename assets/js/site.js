@@ -272,6 +272,15 @@ function count(el){
 
 /* catalogue : sur écran tactile, un toucher entrouvre la couverture */
 (function(){
-  const cv = document.getElementById('catalogue-visual');
-  if (cv && matchMedia('(hover: none)').matches) cv.addEventListener('click', () => cv.classList.toggle('open'));
+  const cv = document.getElementById('catalogue-visual'), dl = document.getElementById('catalogue-dl');
+  if (!cv) return;
+  const canHover = matchMedia('(hover: hover)');
+  /* survol du visuel ou du bouton « Télécharger » : la couverture s'entrouvre */
+  [cv, dl].forEach(el => { if (!el) return;
+    el.addEventListener('mouseenter', () => { if (canHover.matches) cv.classList.add('open'); });
+    el.addEventListener('mouseleave', () => { if (canHover.matches) cv.classList.remove('open'); });
+  });
+  if (dl){ dl.addEventListener('focus', () => cv.classList.add('open')); dl.addEventListener('blur', () => cv.classList.remove('open')); }
+  /* écran tactile : un toucher ouvre / referme */
+  cv.addEventListener('click', () => { if (!canHover.matches) cv.classList.toggle('open'); });
 })();
