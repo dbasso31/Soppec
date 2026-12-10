@@ -48,7 +48,7 @@ svg{display:block}
 /* ---------- header ---------- */
 .site-header{position:fixed;top:0;left:0;right:0;z-index:50;height:var(--hh);border-bottom:1px solid rgba(24,23,26,.12);transition:background .35s,height .35s,box-shadow .35s,backdrop-filter .35s}
 .site-header.scrolled{--hh:72px;background:rgba(248,249,250,.86);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 1px 0 rgba(0,0,0,.04)}
-.site-header.hidden{transform:translateY(-100%)}
+.site-header.hidden{transform:translateY(-100%);box-shadow:none}
 .site-header{transition:background .35s,height .35s,transform .45s var(--ease)}
 .header-in{height:100%;display:flex;align-items:center;gap:24px}
 .logo{display:flex;align-items:center;gap:8px;margin-right:auto}

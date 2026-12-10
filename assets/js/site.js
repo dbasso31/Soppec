@@ -16,16 +16,25 @@ document.addEventListener('click', e => {
 function download(){ toast('Le catalogue PDF sera téléchargeable dans la version finale du site.'); }
 
 /* ---------- header ---------- */
-const header = $('#top-header'); let lastY = scrollY;
+const header = $('#top-header');
+/* Le header se cache dès qu'on descend, réapparaît dès qu'on remonte (ou en haut de page).
+   Avant : l'état était recalculé à chaque événement avec un seuil de 4 px, si bien que les
+   petits pas de scroll (trackpad, scroll fluide) le faisaient clignoter / réapparaître. */
+let lastY = scrollY, travel = 0, ticking = false;
 function onScroll(){
-  const y = scrollY;
+  ticking = false;
+  const y = Math.max(0, scrollY), dy = y - lastY; lastY = y;
   header.classList.toggle('scrolled', y > 30);
-  header.classList.toggle('hidden', y > 600 && y > lastY + 4 && !nav.classList.contains('open'));
-  if (y < lastY - 4 || y < 600) header.classList.remove('hidden');
-  lastY = y;
+  if (y < 120 || nav.classList.contains('open')) { header.classList.remove('hidden'); travel = 0; return; }
+  travel = (Math.sign(dy) === Math.sign(travel) ? travel : 0) + dy;  // distance parcourue dans le même sens
+  if (travel > 24) header.classList.add('hidden');
+  else if (travel < -24) header.classList.remove('hidden');
 }
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
+/* la navigation clavier dans le header le fait réapparaître */
+header.addEventListener('focusin', () => header.classList.remove('hidden'));
 const nav = $('#main-nav'), burger = $('#burger');
-addEventListener('scroll', onScroll, {passive:true}); onScroll();
+onScroll();
 burger.addEventListener('click', () => { const o = nav.classList.toggle('open'); burger.setAttribute('aria-expanded', o); });
 nav.addEventListener('click', e => { if (e.target.closest('a')) { nav.classList.remove('open'); burger.setAttribute('aria-expanded', false); } });
 

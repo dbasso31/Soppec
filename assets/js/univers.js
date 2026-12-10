@@ -127,7 +127,9 @@ function render(t){
       if(isOff){zoom*=1-outC((t-off)/.3);shade*=1-inC((t-off)/.22);} }
     K.img.style.transform=`scale(${1+.09*zoom+(1-clamp(e))*.18})`;
     K.shade.style.opacity=shade;
-    K.words.forEach((w,wi)=>{const v=prog(.16+wi*.038,.6,0,.18); w.style.transform=`translateY(${(1-v)*125}%) rotate(${(1-v)*5}deg)`; w.style.opacity=v>.01?1:0;});
+    let fade=0;
+    if(on!==null&&t>=on){ fade=clamp(((isOff?off:t)-on-.08)/.22); if(isOff)fade*=1-clamp((t-off)/.15); }
+    K.words.forEach(w=>{w.style.opacity=fade;});  /* texte : simple fondu rapide */
     K.shapes.forEach(S=>{
       const dIn=S.i*K.st, dOut=(K.n-1-S.i)*K.st*.3;
       const p=prog(dIn,K.C.fan?.85:.7,dOut,.26);
