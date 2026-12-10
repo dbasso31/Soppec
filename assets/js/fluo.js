@@ -199,8 +199,8 @@ function buildCan(hex){
 /* ---------- TRACING PRO : corps fin, étiquette déroulée depuis la photo produit, capot transparent ---------- */
 const tracingTex = new THREE.TextureLoader().load('assets/img/tracing/label.jpg', () => wake && wake());
 tracingTex.encoding = THREE.sRGBEncoding; tracingTex.anisotropy = maxAniso; tracingTex.wrapS = THREE.RepeatWrapping; tracingTex.offset.x = .5;
-const tpBodyGeo  = new THREE.LatheGeometry([[0,.2],[.8,.2],[.92,.04],[.97,0],[.995,.1],[.995,8.4],[.96,8.48],[0,8.48]].map(p=>V(...p)), 64);
-const tpLabelGeo = new THREE.CylinderGeometry(1.004,1.004,8.45,128,1,true); tpLabelGeo.translate(0,8.45/2,0);
+const tpBodyGeo  = new THREE.LatheGeometry([[0,.22],[.78,.22],[.9,.04],[.95,0],[.985,.04],[1.0,.14],[1.0,.2],[.99,.24],[1.0,.3],[1.0,8.4],[.96,8.48],[0,8.48]].map(p=>V(...p)), 96);
+const tpLabelGeo = new THREE.CylinderGeometry(1.004,1.004,7.84,128,1,true); tpLabelGeo.translate(0,.61+7.84/2,0); // pied métal géré par tpBodyGeo
 const tpRingGeo  = new THREE.CylinderGeometry(1.012,1.012,.17,64,1,true); tpRingGeo.translate(0,8.53,0);
 const tpDomePts = [V(.001,8.6),V(.88,8.6),V(.88,8.7)]; for (let i=1;i<=16;i++){ const a=i/16*Math.PI/2; tpDomePts.push(V(Math.max(.001,.3+.58*Math.cos(a)), 8.7+.45*Math.sin(a))); }
 const tpDomeGeo  = new THREE.LatheGeometry(tpDomePts, 64);
@@ -225,6 +225,7 @@ function setBright(can, b){
 
 /* ---------- Ring of cans ---------- */
 const ring = new THREE.Group(); ring.rotation.z = .07; ring.position.y = .23; scene.add(ring);
+const ringOut = new THREE.Group(); ringOut.rotation.z = .07; ringOut.position.y = .23; scene.add(ringOut); // anneau sortant pendant un changement de gamme
 function makeCans(colors, build){
   return colors.map((c,i) => {
     const can = build(c.hex);
@@ -238,14 +239,14 @@ let cans = makeCans(FLUO, buildCan);
 cans.forEach(c => ring.add(c.pos));
 
 /* ---------- Carousel state ---------- */
-let cur = 0, target = 0, active = -1, t0 = performance.now(), swapK = 1;
+let cur = 0, target = 0, active = -1, t0 = performance.now(), appearT0 = t0;
 const wrap = d => ((d + N/2) % N + N) % N - N/2;
 const smooth = (a,b,x) => { x = Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); };
 const accentCol = new THREE.Color(COLORS[0].hex), accentTarget = new THREE.Color(COLORS[0].hex);
 
 const R_X = 8.4, R_Z = 5.2;
-function layout(time){
-  const intro = (time - .25);
+function layout(time, now){
+  const intro = (now - appearT0)/1000 - .25;
   cans.forEach(c => {
     const d = wrap(c.i - cur), ad = Math.abs(d), th = d * STEP;
     c.pos.position.set(Math.sin(th)*R_X, .32*Math.sin(c.i*1.9 + time*.9) + (d>0?.15:-.15)*Math.min(ad,1), (Math.cos(th)-1)*R_Z);
@@ -256,8 +257,8 @@ function layout(time){
     const appear = Math.min(1, Math.max(0,(intro - ad*.12)/.9));
     const back = 1 - smooth(2.7, 3.7, ad);
     const e = 1 - Math.pow(1-appear,3);
-    c.pos.scale.setScalar(Math.max(.0001, swapK * e * back * (1 + .04*Math.exp(-d*d*2))));
-    c.pos.visible = swapK*e*back > .002;
+    c.pos.scale.setScalar(Math.max(.0001, e * back * (1 + .04*Math.exp(-d*d*2))));
+    c.pos.visible = e*back > .002;
   });
 }
 
@@ -288,26 +289,40 @@ function updateLineUI(){
   $q('#fluo-next').setAttribute('aria-label', 'Gamme suivante : ' + nx.title);
   $q('#fluo-prev').setAttribute('aria-label', 'Gamme précédente : ' + LINES[(line-1+LINES.length) % LINES.length].title);
 }
-function setLine(n){
-  cans.forEach(c => ring.remove(c.pos));
+/* Changement de gamme : translation horizontale. Le nouvel anneau arrive du côté de la flèche
+   (→ : de la droite) pendant que l'ancien, figé, sort du côté opposé. */
+const SWAP_MS = 950;
+const easeIO = u => u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2;
+function slideDist(){ const halfW = camera.position.z * Math.tan(camera.fov * Math.PI/360) * camera.aspect; return 2*halfW + R_X + 2; }
+function switchLine(dir, toIdx){
+  if (swap) return;
+  const n = toIdx !== undefined ? toIdx : (line + dir + LINES.length) % LINES.length;
+  if (n === line) return;
+  // l'anneau actuel passe dans ringOut (avec son placement figé)
+  ringOut.position.x = 0; cans.forEach(c => { ring.remove(c.pos); ringOut.add(c.pos); });
+  const outCans = cans;
   line = n; const L = LINES[line];
   if (!L.cans) L.cans = makeCans(L.colors, L.build);
   cans = L.cans; COLORS = L.colors; N = COLORS.length; STEP = Math.PI * 2 / N;
   cans.forEach(c => ring.add(c.pos));
   cur = target = pending !== null ? pending : 0; pending = null; active = -1;
-  t0 = performance.now(); swapK = 1;               // rejoue l'apparition en cascade
-  updateLineUI();
-  section.classList.remove('fswapping');
-}
-function switchLine(dir){
-  if (swap) return;
-  swap = { t: performance.now(), to: (line + dir + LINES.length) % LINES.length };
+  appearT0 = -1e9;                                   // déjà « apparues » : elles arrivent en glissant
+  const D = slideDist() * (dir >= 0 ? 1 : -1);
+  ring.position.x = D;
+  swap = { t: performance.now(), D, outCans, ui:false };
   section.classList.add('fswapping'); wake();
+}
+function stepSwap(now){
+  const u = Math.min(1, (now - swap.t) / SWAP_MS), e = easeIO(u);
+  ring.position.x = swap.D * (1 - e);
+  ringOut.position.x = -swap.D * e;
+  if (!swap.ui && u > .45){ swap.ui = true; updateLineUI(); section.classList.remove('fswapping'); }
+  if (u >= 1){ swap.outCans.forEach(c => ringOut.remove(c.pos)); ring.position.x = 0; swap = null; }
 }
 function go(delta){ target = Math.round(target) + delta; wake(); }
 function goTo(i, key){
   const n = key ? LINES.findIndex(L => L.key === key) : line;
-  if (n > -1 && n !== line){ pending = i; if (!swap) switchLine(n - line); else swap.to = n; return; }
+  if (n > -1 && n !== line){ if (swap) { setTimeout(() => goTo(i, key), SWAP_MS); return; } pending = i; switchLine(n > line ? 1 : -1, n); return; }
   const d = wrap(i - (((Math.round(target)%N)+N)%N)); target = Math.round(target) + d; wake();
 }
 document.getElementById('fluo-next').onclick = () => switchLine(1);
@@ -375,11 +390,11 @@ let last = performance.now(), raf = 0, started = false;
 function frame(now){
   const dt = Math.min(.05,(now-last)/1000); last = now;
   const time = (now - t0)/1000;
-  if (swap){ const u = Math.min(1, (now - swap.t) / 420); swapK = 1 - u*u*(3-2*u); if (u >= 1){ const to = swap.to; swap = null; setLine(to); } }
+  if (swap) stepSwap(now);
   if (!drag) cur += (target - cur) * (1 - Math.exp(-dt*5.2));
   const idx = ((Math.round(cur)%N)+N)%N;
   if (idx !== active){ active = idx; updateUI(idx); }
-  layout(time);
+  layout(time, now);
   accentCol.lerp(accentTarget, 1-Math.exp(-dt*5));
   accent.color.copy(accentCol);
   camera.position.x += (mx*.7 - camera.position.x)*.05;
@@ -391,7 +406,7 @@ function frame(now){
 function wake(){ if (!raf && inView) { last = performance.now(); raf = requestAnimationFrame(frame); } }
 new IntersectionObserver(([en]) => {
   inView = en.isIntersecting;
-  if (inView && !started){ started = true; t0 = performance.now(); setTimeout(()=>document.getElementById('fluo-intro').classList.add('off'), 250); }
+  if (inView && !started){ started = true; t0 = appearT0 = performance.now(); setTimeout(()=>document.getElementById('fluo-intro').classList.add('off'), 250); }
   wake();
 }, {threshold:.05}).observe(section);
 

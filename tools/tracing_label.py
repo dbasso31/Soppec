@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 src = np.array(Image.open(sys.argv[1]).convert('RGB')).astype(float)
 CX, R = 383.5, 70.5            # axe et rayon de la bombe (px) dans la photo 800x800
-Y0, Y1 = 146, 742              # du haut du corps (sous la bague) au bas
+Y0, Y1 = 146, 699              # du haut du corps (sous la bague) au bas de l'étiquette noire
 W, H = 2048, 1536
 TH = math.radians(62)          # demi-angle exploité
 rows = np.linspace(Y0, Y1 - 1, H)
@@ -26,7 +26,7 @@ gain = 1 / np.clip(.55 + .45 * np.cos(np.clip(theta, -TH, TH)), .55, 1)
 out[:, front] *= gain[front][None, :, None] ** .6
 # arrière : couleur médiane de la ligne, fondu sur ~20° de chaque côté
 # couleur de fond de chaque ligne : noir de l'étiquette, ou argent mesuré sur les zones métal (haut/bas)
-LBL0, LBL1 = 166, 704
+LBL0, LBL1 = 166, 699
 med = np.zeros((H, 3))
 for j, y in enumerate(rows):
     if LBL0 <= y <= LBL1: med[j] = (20, 22, 26)
