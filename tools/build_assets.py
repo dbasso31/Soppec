@@ -23,7 +23,6 @@ if len(sys.argv) > 1:
     im = Image.open(sys.argv[1]).convert('RGB')
     crops = {
         'hero-1': (560, 96, 1222, 868),
-        'savoir': (628, 2365, 1087, 2677),
         'catalogue': (40, 4495, 440, 4800),
     }
     for name, box in crops.items():

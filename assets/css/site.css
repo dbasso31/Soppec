@@ -116,8 +116,8 @@ svg{display:block}
 
 /* ---------- univers ---------- */
 .univers{background:var(--bg);position:relative}
-.univers-viewport{position:relative;overflow:hidden;margin:0 auto;width:1280px;height:1471px}
-.univers-stage{position:absolute;left:0;top:0;width:1280px;height:1471px;transform-origin:0 0;overflow:hidden}
+.univers-viewport{position:relative;overflow:hidden;width:100%;height:1471px}
+.univers-stage{position:absolute;left:0;top:0;width:1280px;height:1471px;transform-origin:0 0;overflow:visible}
 .univers-stage .intro{position:absolute;left:36px;top:64px;width:1208px;height:170px;z-index:20;pointer-events:none}
 .univers-stage .sur{position:absolute;left:0;top:0;font:700 13px/17px var(--mono);color:var(--violet)}
 .univers-stage .line{position:absolute;left:0;height:76px;width:900px;overflow:hidden}
@@ -150,7 +150,7 @@ svg{display:block}
 .univers-grid span{display:block;margin-top:10px;font-weight:700;font-size:17px;line-height:1.2}
 
 /* ---------- savoir-faire ---------- */
-.savoir{position:relative;overflow:hidden;background:#f3f4f6;padding:92px 0 110px}
+.savoir{position:relative;overflow:clip;background:#f3f4f6;padding:92px 0 110px}
 .savoir-swoosh{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
 .savoir-in{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:96px}
 .savoir-left .h-xl{margin-top:12px;max-width:500px}
@@ -159,10 +159,10 @@ svg{display:block}
 .stats li{border-top:1px solid var(--line);padding:26px 0 40px}
 .stat{display:block;font:900 clamp(58px,6.2vw,80px)/1 var(--wide);font-stretch:125%;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .stats span{display:block;margin-top:12px;font-weight:600;font-size:15px;line-height:1.5}
-.savoir-right{padding-top:22px}
+.savoir-right{padding-top:22px;position:sticky;top:110px;align-self:start}
 .savoir-img{overflow:hidden;border-radius:4px;max-width:485px}
-.savoir-img img{width:100%;aspect-ratio:463/314;object-fit:cover;transition:transform 1.2s var(--ease)}
-.savoir-img:hover img{transform:scale(1.05)}
+.savoir-img video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#ddd;transition:transform 1.2s var(--ease)}
+.savoir-img:hover video{transform:scale(1.04)}
 .savoir-lead{margin-top:58px;max-width:370px;font-weight:700;font-size:22px;line-height:1.36;letter-spacing:-.01em}
 .savoir-text{margin-top:48px;max-width:370px;font-size:14px;line-height:1.5;color:var(--muted)}
 
@@ -327,7 +327,7 @@ svg{display:block}
   .hero-pager{bottom:28px}
   .savoir{padding:64px 0}
   .savoir-in{grid-template-columns:1fr;gap:40px}
-  .savoir-right{padding-top:0}
+  .savoir-right{padding-top:0;position:static}
   .savoir-lead,.savoir-text{max-width:none}
   .savoir-lead{margin-top:32px} .savoir-text{margin-top:20px}
   .catalogue-in{grid-template-columns:1fr;gap:20px}

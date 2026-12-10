@@ -156,8 +156,9 @@ cards.forEach(K=>{
 
 const vp=document.getElementById('univers-viewport');
 function fit(){
-  const s=Math.min(document.documentElement.clientWidth/1280,1);
-  stage.style.transform=`scale(${s})`; vp.style.width=1280*s+'px'; vp.style.height=1471*s+'px';
+  const w=document.documentElement.clientWidth, s=Math.min(w/1280,1);
+  /* scène centrée, la zone visible couvre toute la largeur : les formes ne sont plus coupées par une marge */
+  stage.style.transform=`translateX(${Math.max(0,(w-1280*s)/2)}px) scale(${s})`; vp.style.height=1471*s+'px';
 }
 addEventListener('resize',fit); fit();
 
