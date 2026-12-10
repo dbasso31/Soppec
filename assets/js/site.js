@@ -244,16 +244,25 @@ if (vid) new IntersectionObserver(([en]) => { if (en.isIntersecting) vid.play().
 const io = new IntersectionObserver(ens => ens.forEach(en => {
   if (!en.isIntersecting) return;
   en.target.classList.add('in'); io.unobserve(en.target);
-  const st = en.target.querySelector('.stat'); if (st) count(st);
 }), {threshold:.15, rootMargin:'0px 0px -6% 0px'});
 $$('[data-reveal]').forEach((el, i) => io.observe(el));
 /* décalage en cascade pour les grilles */
 $$('.brief-grid li, .cta-grid .cta-card, .stats li').forEach((el,i,arr) => { const sib = [...el.parentNode.children].indexOf(el); el.style.setProperty('--d', (sib*.08)+'s'); });
+/* chiffres clés : rejoués à chaque retour sur la section, remis à 0 quand elle sort de l'écran */
+const statsEl = document.querySelector('.stats');
+if (statsEl) new IntersectionObserver(([en]) => {
+  statsEl.querySelectorAll('.stat').forEach((el, i) => {
+    if (en.isIntersecting) setTimeout(() => count(el), i*80);
+    else { el._run = (el._run||0) + 1; if (!reduce) el.textContent = '0' + (el.dataset.suffix || ''); }
+  });
+}, {threshold:.25}).observe(statsEl);
 function count(el){
   const to = +el.dataset.to, suf = el.dataset.suffix || '';
   if (reduce){ el.textContent = to + suf; return; }
+  const run = el._run = (el._run||0) + 1;
   const t0 = performance.now(), dur = 1600;
   (function step(t){
+    if (el._run !== run) return;
     const u = Math.min(1, (t - t0)/dur), e = 1 - Math.pow(1-u, 4);
     el.textContent = Math.round(to*e) + suf;
     if (u < 1) requestAnimationFrame(step);

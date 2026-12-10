@@ -157,7 +157,7 @@ svg{display:block}
 .stats li{border-top:1px solid var(--line);padding:26px 0 40px}
 .stat{display:block;font:900 clamp(58px,6.2vw,80px)/1 var(--wide);font-stretch:125%;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .stats span{display:block;margin-top:12px;font-weight:600;font-size:15px;line-height:1.5}
-.savoir-right{padding-top:22px;position:sticky;top:110px;align-self:start}
+.savoir-right{padding-top:22px;position:sticky;top:58px;align-self:start}
 .savoir-img{overflow:hidden;border-radius:4px;max-width:485px}
 .savoir-img video{display:block;width:100%;aspect-ratio:464/317;object-fit:cover;object-position:50% 55%;background:#ddd;transition:transform 1.2s var(--ease)}
 .savoir-img:hover video{transform:scale(1.04)}
