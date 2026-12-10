@@ -221,7 +221,7 @@ window.SoppecUI = { toast, product, openNews, openForm };
 
 /* ---------- vidéo savoir-faire : lecture seulement à l'écran ---------- */
 const vid = $('#savoir-video');
-if (vid && !reduce) new IntersectionObserver(([en]) => { if (en.isIntersecting) vid.play().catch(() => {}); else vid.pause(); }, {threshold:.2}).observe(vid);
+if (vid) new IntersectionObserver(([en]) => { if (en.isIntersecting) vid.play().catch(() => {}); else vid.pause(); }, {threshold:.2}).observe(vid);
 
 /* ---------- apparitions + compteurs ---------- */
 const io = new IntersectionObserver(ens => ens.forEach(en => {
