@@ -212,7 +212,7 @@ function buildTracing(hex){
   const label = mat(THREE.MeshPhysicalMaterial,{map:tracingTex,roughness:.34,metalness:.2,clearcoat:.6,clearcoatRoughness:.25}, .9);
   const dome  = mat(THREE.MeshPhysicalMaterial,{color:new THREE.Color(hex).multiplyScalar(.26),roughness:.45,metalness:0,specularIntensity:.25,clearcoat:.15,clearcoatRoughness:.3}, .25);
   const noz   = mat(THREE.MeshStandardMaterial,{color:0x3a3a3e,roughness:.5,metalness:.1}, .6);
-  const cap   = mat(THREE.MeshPhysicalMaterial,{color:0x202024,roughness:.08,metalness:0,clearcoat:.6,clearcoatRoughness:.08,transparent:true,opacity:.06,depthWrite:false,side:THREE.FrontSide}, .4);
+  const cap   = mat(THREE.MeshPhysicalMaterial,{color:0x0e0e10,roughness:.04,metalness:0,clearcoat:1,clearcoatRoughness:.03,transparent:true,opacity:.16,depthWrite:false,side:THREE.FrontSide}, 2.2);
   const capMesh = new THREE.Mesh(tpCapGeo,cap); capMesh.renderOrder = 2;
   const g = new THREE.Group();
   g.add(new THREE.Mesh(tpBodyGeo,metal), new THREE.Mesh(tpLabelGeo,label), new THREE.Mesh(tpRingGeo,metal), new THREE.Mesh(tpDomeGeo,dome), new THREE.Mesh(tpNozGeo,noz), capMesh);
