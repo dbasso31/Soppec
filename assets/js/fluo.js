@@ -210,9 +210,9 @@ const tpCapGeo   = new THREE.LatheGeometry(tpCapPts, 64);
 function buildTracing(hex){
   const metal = mat(THREE.MeshStandardMaterial,{color:0xd6d8dc,metalness:1,roughness:.22}, 1.25);
   const label = mat(THREE.MeshPhysicalMaterial,{map:tracingTex,roughness:.34,metalness:.2,clearcoat:.6,clearcoatRoughness:.25}, .9);
-  const dome  = mat(THREE.MeshPhysicalMaterial,{color:new THREE.Color(hex),roughness:.4,metalness:0,clearcoat:.6,clearcoatRoughness:.2}, .6);
-  const noz   = mat(THREE.MeshStandardMaterial,{color:0x6c6c70,roughness:.5,metalness:.1}, 1);
-  const cap   = mat(THREE.MeshPhysicalMaterial,{color:0xffffff,roughness:.06,metalness:0,clearcoat:1,clearcoatRoughness:.05,transparent:true,opacity:.1,depthWrite:false}, 1.1);
+  const dome  = mat(THREE.MeshPhysicalMaterial,{color:new THREE.Color(hex).multiplyScalar(.26),roughness:.45,metalness:0,specularIntensity:.25,clearcoat:.15,clearcoatRoughness:.3}, .25);
+  const noz   = mat(THREE.MeshStandardMaterial,{color:0x3a3a3e,roughness:.5,metalness:.1}, .6);
+  const cap   = mat(THREE.MeshPhysicalMaterial,{color:0x202024,roughness:.08,metalness:0,clearcoat:.6,clearcoatRoughness:.08,transparent:true,opacity:.06,depthWrite:false,side:THREE.FrontSide}, .4);
   const capMesh = new THREE.Mesh(tpCapGeo,cap); capMesh.renderOrder = 2;
   const g = new THREE.Group();
   g.add(new THREE.Mesh(tpBodyGeo,metal), new THREE.Mesh(tpLabelGeo,label), new THREE.Mesh(tpRingGeo,metal), new THREE.Mesh(tpDomeGeo,dome), new THREE.Mesh(tpNozGeo,noz), capMesh);
