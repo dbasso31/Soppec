@@ -14,7 +14,7 @@ stage.innerHTML = `
   <div class="intro">
     <div class="sur">Nos univers</div>
     <div class="line" style="top:30px"><span>Une expertise métier,</span></div>
-    <div class="line" style="top:100px"><span>quatre terrains d’action.</span></div>
+    <div class="line" style="top:100px"><span>six terrains d’action.</span></div>
     <a class="cta" href="#" data-toast="Page « Métiers » : à venir dans le prototype.">Explorer les métiers <svg><use href="#i-arrow"/></svg></a>
   </div>`;
 
