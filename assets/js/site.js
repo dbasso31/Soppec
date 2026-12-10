@@ -83,7 +83,7 @@ function show(i, dir = 1){
     setTimeout(() => {
       out.classList.remove('out', 'anim'); om.style.transform = ''; om.style.filter = '';
       inc.classList.remove('anim'); inc.style.clipPath = ''; busy = false;
-    }, 1300);
+    }, 900);
   }
   slide = i;
   $('#hero-count').textContent = `${slide+1}/${slides.length}`;
