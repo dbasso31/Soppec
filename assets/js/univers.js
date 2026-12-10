@@ -65,7 +65,9 @@ const H=381;
 
 /* ===== courbes ===== */
 const clamp=v=>v<0?0:v>1?1:v;
-const spring=u=>{if(u<=0)return 0;if(u>=1)return 1;const t=u*.7,z=.72,w=17,wd=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t));};
+const mkSpring=z=>u=>{if(u<=0)return 0;if(u>=1)return 1;const t=u*.7,w=17,wd=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t));};
+const spring=mkSpring(.55);      /* apparition des cartes (inchangée) */
+const hoverSpring=mkSpring(.78); /* survol : rebond adouci (~2 % de dépassement au lieu de ~13 %) */
 const outC=u=>1-Math.pow(1-clamp(u),3), inC=u=>Math.pow(clamp(u),3);
 
 /* ===== construction ===== */
@@ -118,7 +120,7 @@ function render(t){
 
     const on=K.on, off=K.off, isOff=on!==null&&off!==null&&t>=off;
     const prog=(dIn,dur,dOut,durOut)=>{ if(on===null||t<on)return 0;
-      const v=spring(((isOff?off:t)-on-dIn)/dur); return isOff?v*(1-inC((t-off-dOut)/durOut)):v; };
+      const v=hoverSpring(((isOff?off:t)-on-dIn)/dur); return isOff?v*(1-inC((t-off-dOut)/durOut)):v; };
     const h=prog(0,.7,0,.26);
     K.card.style.opacity=eo;
     K.card.style.transform=`translate3d(0,${(1-e)*110}px,${-(1-e)*320+36*h}px) rotateX(${(1-e)*58}deg) scale(${1+.012*h})`;
