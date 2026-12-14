@@ -146,7 +146,7 @@ function goSection(id){ document.getElementById(id).scrollIntoView({behavior: re
 function act(a){
   list.classList.remove('open'); input.blur();
   if (a.fluo !== undefined){ goSection('fluo'); setTimeout(() => window.SoppecFluo && SoppecFluo.goTo(a.fluo, a.line), 500); }
-  else if (a.news) openNews(a.news);
+  else if (a.news) POPIN.news ? openNews(a.news) : goSection('actualites');
   else if (a.section) goSection(a.section);
   else if (a.modal) openForm(a.modal);
   else if (a.download) download();
@@ -182,8 +182,11 @@ addEventListener('keydown', e => {
     else if (!e.shiftKey && document.activeElement === z){ a.focus(); e.preventDefault(); }
   }
 });
+/* popins désactivées pour l'instant : passer à true pour les réactiver */
+const POPIN = { product:false, news:false };
 function openNews(id){
   const n = D.news.find(x => x.id === id); if (!n) return;
+  if (!POPIN.news) return;
   openModal(`<article><p class="mono violet">${n.tag}</p><h2 id="modal-title">${n.title.replace('<br>',' — ')}</h2>
     ${n.img ? `<img src="${n.img}" alt="">` : ''}${n.body.map(p => `<p>${p}</p>`).join('')}</article>`);
 }
@@ -216,6 +219,7 @@ function openForm(kind){
   });
 }
 function product(c, L){
+  if (!POPIN.product) return;
   const tracing = L && L.key === 'tracing';
   const name = c.b ? `${c.a} ${c.b === 'Ciel' ? 'ciel' : 'fluo'}` : c.a;
   const title = L ? L.product : 'Traceurs de chantier fluorescent FLUO TP';
