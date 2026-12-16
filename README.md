@@ -11,3 +11,8 @@ Homepage HTML/CSS/JS statique, fidèle à la maquette `HP.png`.
 
 Ouvrir `index.html` via un serveur local (`python3 -m http.server`) ou la page GitHub Pages.
 `tools/build_assets.py` régénère `assets/js/masks.js` et les photos extraites de la maquette.
+
+## v2 (`/v2/`)
+
+Copie indépendante de la v1, à faire évoluer sans toucher à la racine.
+- **Nos univers** : plus de formes colorées au survol. La carte s'agrandit de 30 px à gauche, à droite et en haut (masque), le titre prend la couleur du métier et la description s'affiche dessous.
