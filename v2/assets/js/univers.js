@@ -60,6 +60,7 @@ function makeSlide(src){
   const s = document.createElement('div'); s.className = 'uv-slide';
   const im = new Image(); im.src = src; im.alt = ''; im.decoding = 'async';
   s.appendChild(im); vis.insertBefore(s, vis.querySelector('.uv-frame'));
+  if (im.decode) im.decode().then(() => im.dataset.ready = 1).catch(() => {});   // décodage anticipé
   return s;
 }
 const slides = JOBS.map(J => makeSlide(J.img));
@@ -70,8 +71,17 @@ let curSlide = defSlide, active = -1, busy = false, pending = null;
 /* masque à bords inclinés de 15 % (identique au hero) */
 const poly = (l, r) => `polygon(${l+15}% 0%, ${r+15}% 0%, ${r}% 100%, ${l}% 100%)`;
 function showSlide(inc, dir){
+  if (busy){ pending = inc === curSlide ? null : [inc, dir]; return; }  // retour sur l'image en cours : on annule l'attente
   if (inc === curSlide) return;
-  if (busy){ pending = [inc, dir]; return; }
+  const img = inc.querySelector('img');
+  if (!img.complete || !img.dataset.ready){                  // image pas encore décodée : on attend pour éviter un flash
+    busy = true;
+    (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => {
+      img.dataset.ready = 1; busy = false;
+      pending = null; sync(dir);
+    });
+    return;
+  }
   const out = curSlide, im = inc.querySelector('img'), om = out.querySelector('img');
   curSlide = inc;
   if (reduce){ out.classList.remove('on'); inc.classList.add('on'); return; }
@@ -86,9 +96,12 @@ function showSlide(inc, dir){
   setTimeout(() => {
     out.classList.remove('out', 'anim'); om.style.transform = ''; om.style.filter = '';
     inc.classList.remove('anim'); inc.style.clipPath = ''; busy = false;
-    if (pending){ const [s, d] = pending; pending = null; showSlide(s, d); }
+    if (pending){ const d = pending[1]; pending = null; sync(d); }
   }, 900);
 }
+
+/* affiche l'image qui correspond à l'état actuel (après une transition ou un décodage) */
+function sync(dir){ showSlide(active >= 0 ? slides[active] : defSlide, dir); }
 
 function activate(i){
   if (i === active) return;
