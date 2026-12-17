@@ -119,6 +119,8 @@ function makeCapTexture(hex){
     rg.fillStyle = 'rgb(165,165,165)'; rg.fillRect(cx-hw, y, 2*hw, 1);   // plastique noir satiné-mat (~.65)
   }
   // (v2 : plastique noir lisse et mat comme sur le modèle : plus de grain)
+  // paroi intérieure du trou du sommet (2 derniers segments du profil) : anthracite mat
+  { const yIn = Y(capVi(CAP_LAST - 2)); g.fillStyle = '#303033'; g.fillRect(0,0,W,yIn); b.fillStyle = '#808080'; b.fillRect(0,0,W,yIn); rg.fillStyle = 'rgb(160,160,160)'; rg.fillRect(0,0,W,yIn); }
   // flèche d'après le modèle : fine, ~63 % de la largeur de la fenêtre, légèrement décalée à droite, à mi-hauteur ;
   // pointe longue (la moitié de la flèche), tige fine ; en relief sombre (ombre dessous, arête claire dessus)
   const L = W*.154, x0 = cx - L*.5 + W*.012, xh = x0 + L*.5, x1 = x0 + L, my = yTop + (yBot - yTop)*.48, ah = 44, at = 11;
@@ -198,19 +200,20 @@ function buildCan(hex0){
   /* couleurs légèrement désaturées (-18 %) */
   const hsl = {}; new THREE.Color(hex0).getHSL(hsl); const hex = '#' + new THREE.Color().setHSL(hsl.h, hsl.s*.82, hsl.l).getHexString();
   /* métal gris clair comme sur le packshot : alu satiné qui garde de la lumière diffuse même devant un fond sombre */
-  const metal = mat(THREE.MeshStandardMaterial,{color:0xd4d5d8,metalness:.45,roughness:.3}, 1.4);
+  const metal = mat(THREE.MeshStandardMaterial,{color:0x5e6066,metalness:.6,roughness:.3}, 1.1); // métal gris foncé
   const label = mat(THREE.MeshPhysicalMaterial,{map:labelTex,roughness:.22,metalness:.55,clearcoat:1,clearcoatRoughness:.06}, .9); // impression sur métal : reflets métalliques brillants
   const band  = mat(THREE.MeshStandardMaterial,{map:collarTex,roughness:.62,metalness:0}, .6);
   const ct = makeCapTexture(hex);
   const cap   = mat(THREE.MeshPhysicalMaterial,{map:ct.map,bumpMap:ct.bump,bumpScale:2,roughnessMap:ct.rough,roughness:1,metalness:0,clearcoat:.35,clearcoatRoughness:.28,specularIntensity:.7}, .9);
   const g = new THREE.Group();
-  const inner = mat(THREE.MeshStandardMaterial,{color:0x2c2c2f,roughness:.62,metalness:0}, .6);
-  const noz = mat(THREE.MeshStandardMaterial,{color:0x18181a,roughness:.6,metalness:0}, .5);
+  /* intérieur du trou du sommet : même plastique gris anthracite lisse et mat que la fenêtre et la bague */
+  const inner = mat(THREE.MeshStandardMaterial,{color:new THREE.Color(0x303033).convertSRGBToLinear(),roughness:.62,metalness:0}, .6);
+  const noz = inner;
   const rib = mat(THREE.MeshPhysicalMaterial,{color:new THREE.Color(hex).convertSRGBToLinear(),roughness:.3,metalness:0,clearcoat:.35,clearcoatRoughness:.28,specularIntensity:.7}, .9);
   g.add(new THREE.Mesh(baseGeo,metal), new THREE.Mesh(labelGeo,label), new THREE.Mesh(neckGeo,metal), new THREE.Mesh(bandGeo,band), new THREE.Mesh(capGeo,cap),
         new THREE.Mesh(innerGeo,inner), new THREE.Mesh(nozGeo,noz), new THREE.Mesh(ribGeo,rib));
   g.scale.setScalar(.78); g.position.y = -2.95;
-  return {obj:g, mats:[metal,label,band,cap,inner,noz,rib]};
+  return {obj:g, mats:[metal,label,band,cap,inner,rib]};
 }
 /* ---------- TRACING PRO : corps fin, étiquette déroulée depuis la photo produit, capot transparent ---------- */
 const tracingTex = new THREE.TextureLoader().load('assets/img/tracing/label.jpg', () => wake && wake());
