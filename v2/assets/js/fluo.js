@@ -40,7 +40,7 @@ const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, po
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.NoToneMapping; /* v2 : couleurs fluo franches comme sur la photo */
-renderer.toneMappingExposure = .82; /* v2 : un peu plus sombre */
+renderer.toneMappingExposure = .68; /* v2 : plus sombre */
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
 camera.position.set(0, 4, 22);
@@ -89,7 +89,7 @@ function makeCapTexture(hex){
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; };
   const [c, g] = mk(), [cb, b] = mk(), [cr, rg] = mk();
   const Y = v => H*(1 - v);
-  rg.fillStyle = 'rgb(97,97,97)'; rg.fillRect(0,0,W,H);   // rugosité du plastique coloré (~.38)
+  rg.fillStyle = 'rgb(38,38,38)'; rg.fillRect(0,0,W,H);   // plastique coloré brillant (~.15)
   g.fillStyle = hex; g.fillRect(0,0,W,H);
   b.fillStyle = '#808080'; b.fillRect(0,0,W,H);
   const cx = W/2;
@@ -102,7 +102,7 @@ function makeCapTexture(hex){
     g.fillStyle = `rgb(${18+20*sh|0},${18+20*sh|0},${20+20*sh|0})`; g.fillRect(cx-hw, y, 2*hw, 1);
     b.fillStyle = '#b8b8b8'; b.fillRect(cx-hw-7, y, 2*hw+14, 1);
     b.fillStyle = '#262626'; b.fillRect(cx-hw, y, 2*hw, 1);
-    rg.fillStyle = 'rgb(200,200,200)'; rg.fillRect(cx-hw, y, 2*hw, 1);   // plastique noir mat (~.78)
+    rg.fillStyle = 'rgb(215,215,215)'; rg.fillRect(cx-hw, y, 2*hw, 1);   // plastique noir mat (~.85)
   }
   // grain du plastique noir : bruit fin dans la fenêtre (couleur, relief, rugosité)
   { const x0 = Math.floor(cx - hw0 - 2), w = Math.ceil(2*hw0 + 4), y0 = Math.floor(yTop), h = Math.ceil(yBot - yTop);
@@ -110,7 +110,7 @@ function makeCapTexture(hex){
     for (let i = 0; i < gi.data.length; i += 4){
       if (bi.data[i] > 60) continue;                     // seulement dans le creux noir
       const n = Math.random() - .5;
-      for (let k = 0; k < 3; k++){ gi.data[i+k] = Math.max(0, gi.data[i+k] + n*7); bi.data[i+k] = 38 + n*24; ri.data[i+k] = 200 + n*40; }
+      for (let k = 0; k < 3; k++){ gi.data[i+k] = Math.max(0, gi.data[i+k] + n*7); bi.data[i+k] = 38 + n*24; ri.data[i+k] = 215 + n*40; }
     }
     g.putImageData(gi,x0,y0); b.putImageData(bi,x0,y0); rg.putImageData(ri,x0,y0); }
   // flèche vers la gauche : gris foncé cerné de clair, comme sur la photo
@@ -147,9 +147,9 @@ function makeCollarTexture(){
 
 const V = (x,y) => new THREE.Vector2(x,y);
 // fond : jonc roulé, fond embouti
-const baseGeo = new THREE.LatheGeometry([[.001,.09],[.55,.06],[.8,.02],[.86,0],[.9,.015],[.93,.06],[.94,.12],[.965,.16],[.975,.2],[.96,.235],[.985,.27],[.998,.32],[1.0,.37]].map(p=>V(...p)), 96);
+const baseGeo = new THREE.LatheGeometry([[.001,.09],[.55,.06],[.8,.02],[.86,0],[.9,.015],[.93,.05],[.945,.09],[.965,.12],[.975,.15],[.965,.17],[.985,.19],[.975,.21]].map(p=>V(...p)), 96);
 /* étiquette sur un corps aux bords arrondis (haut et bas), v recalé sur la hauteur pour ne pas déformer l'image */
-const LB0 = .37, LB1 = 5.82, labelPts = [];
+const LB0 = .21, LB1 = 5.82, labelPts = [];
 for (let i = 0; i <= 6; i++){ const a = i/6*Math.PI/2; labelPts.push(V(.975 + .025*Math.sin(a), LB0 + .1*(1 - Math.cos(a)))); }
 for (let i = 0; i <= 6; i++){ const a = i/6*Math.PI/2; labelPts.push(V(.975 + .025*Math.cos(a), LB1 - .1 + .1*Math.sin(a))); }
 const labelGeo = new THREE.LatheGeometry(labelPts, 128);
@@ -165,11 +165,11 @@ labelTex.encoding = THREE.sRGBEncoding; labelTex.anisotropy = maxAniso; labelTex
 
 function mat(Cls, opt, env=1){ const m = new Cls(Object.assign({side:THREE.DoubleSide}, opt)); m.userData.col = m.color.clone(); m.userData.env = env; return m; }
 function buildCan(hex){
-  const metal = mat(THREE.MeshStandardMaterial,{color:0xe2e3e6,metalness:1,roughness:.28}, 1);
-  const label = mat(THREE.MeshPhysicalMaterial,{map:labelTex,roughness:.5,metalness:0,clearcoat:.12,clearcoatRoughness:.4}, .28);
-  const band  = mat(THREE.MeshStandardMaterial,{map:collarTex,bumpMap:collarTex,bumpScale:.6,roughness:.75,metalness:0}, .6);
+  const metal = mat(THREE.MeshStandardMaterial,{color:0xe2e3e6,metalness:1,roughness:.14}, 1);
+  const label = mat(THREE.MeshPhysicalMaterial,{map:labelTex,roughness:.3,metalness:0,clearcoat:.9,clearcoatRoughness:.08}, .3);
+  const band  = mat(THREE.MeshStandardMaterial,{map:collarTex,bumpMap:collarTex,bumpScale:.8,roughness:.88,metalness:0}, .5);
   const ct = makeCapTexture(hex);
-  const cap   = mat(THREE.MeshPhysicalMaterial,{map:ct.map,bumpMap:ct.bump,bumpScale:2,roughnessMap:ct.rough,roughness:1,metalness:0,clearcoat:.35,clearcoatRoughness:.35}, .8);
+  const cap   = mat(THREE.MeshPhysicalMaterial,{map:ct.map,bumpMap:ct.bump,bumpScale:2,roughnessMap:ct.rough,roughness:1,metalness:0,clearcoat:0}, .8);
   const g = new THREE.Group();
   g.add(new THREE.Mesh(baseGeo,metal), new THREE.Mesh(labelGeo,label), new THREE.Mesh(neckGeo,metal), new THREE.Mesh(bandGeo,band), new THREE.Mesh(capGeo,cap));
   g.scale.setScalar(.78); g.position.y = -2.95;

@@ -7,7 +7,7 @@ src, out = sys.argv[1], sys.argv[2]
 im = Image.open(src).convert('RGB'); P = im.load()
 cx, R = 599.5, 141.5
 top = lambda s: 291 + 19 * s * s
-bot = lambda s: 1045.5 - 8 * s * s
+bot = lambda s: 1081.5 - 30 * s * s
 W, H = 2048, round(2048 * (bot(0) - top(0)) / (2 * math.pi * R))
 bg = (29, 29, 27)
 tex = Image.new('RGB', (W, H), bg); px = tex.load()
