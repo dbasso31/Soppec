@@ -148,16 +148,12 @@ svg{display:block}
 /* même transition que le diaporama du hero : masque oblique + translation */
 .uv-slide.anim{transition:clip-path .85s var(--ease-s)}
 .uv-slide.anim img{transition:transform .85s var(--ease-s),filter .85s var(--ease-s)}
-/* cadre de 20 px dans la couleur du métier (dégradé possible pour Colors) :
-   il se propage autour de l'image (balayage depuis le coin haut gauche) et se retire à l'inverse */
-@property --sweep{syntax:'<angle>';inherits:false;initial-value:0deg}
-.uv-frame{position:absolute;inset:0;z-index:4;padding:20px;border-radius:4px;background:var(--c,transparent);pointer-events:none;
-  --sweep:0deg;transition:--sweep .4s cubic-bezier(.55,0,.75,.2);
-  -webkit-mask:conic-gradient(from -53deg,#000 var(--sweep),transparent 0),linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:source-in,xor;
-  mask:conic-gradient(from -53deg,#000 var(--sweep),transparent 0),linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  mask-composite:intersect,exclude}
-.uv-frame.on{--sweep:360deg;transition:--sweep .7s cubic-bezier(.3,0,.2,1)}
+/* cadre dans la couleur du métier (dégradé possible pour Colors) : la bordure passe de 0 à 20 px au survol, et revient à 0 */
+.uv-frame{position:absolute;inset:0;z-index:4;padding:0;border-radius:4px;background:var(--c,transparent);pointer-events:none;
+  transition:padding .4s cubic-bezier(.55,0,.75,.2);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.uv-frame.on{padding:20px;transition:padding .55s cubic-bezier(.3,0,.2,1)}
 
 /* ---------- savoir-faire ---------- */
 .savoir{position:relative;overflow:clip;background:#f3f4f6;padding:92px 0 110px}
@@ -381,7 +377,7 @@ svg{display:block}
   .uv-visual{order:-1}
   .uv-ttl{font-size:22px;line-height:26px}
   .uv-head{padding:22px 0}
-  .uv-frame{padding:10px}
+  .uv-frame.on{padding:10px}
   .news-grid{grid-template-columns:1fr}
   .brief-grid{grid-template-columns:1fr 1fr}
   .header-tools .icon-btn:first-child{display:none}

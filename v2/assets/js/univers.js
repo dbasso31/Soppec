@@ -28,6 +28,7 @@ const JOBS = [
 ];
 
 /* ----- liste ----- */
+let lastX = -1, lastY = -1;
 const items = JOBS.map((J, i) => {
   const li = document.createElement('li');
   li.className = 'uv-item';
@@ -43,10 +44,14 @@ const items = JOBS.map((J, i) => {
     </div></div>`;
   list.appendChild(li);
   const head = li.querySelector('.uv-head');
-  head.addEventListener('mouseenter', () => activate(i));
+  /* survol : seulement quand la souris bouge vraiment, pour que l'accordion qui se replie
+     sous un curseur immobile ne déclenche pas le métier voisin */
+  li.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || (e.clientX === lastX && e.clientY === lastY)) return;
+    lastX = e.clientX; lastY = e.clientY; activate(i);
+  });
   head.addEventListener('click', () => activate(i));
   head.addEventListener('focus', () => activate(i));
-  li.addEventListener('mouseenter', () => activate(i));
   return { li, head, ttl: li.querySelector('.uv-ttl'), btn: li.querySelector('.btn') };
 });
 
@@ -107,7 +112,7 @@ function reset(){
   showSlide(defSlide, -1);
 }
 
-/* ----- cadre : se retire complètement (effet inverse), puis la nouvelle couleur se propage ----- */
+/* ----- cadre : la bordure revient à 0, puis repart de 0 à 20 px dans la nouvelle couleur ----- */
 const frame = vis.querySelector('.uv-frame');
 const HIDE = 400;
 let frameCol = null, frameT = 0, wanted = null;
