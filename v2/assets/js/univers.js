@@ -17,7 +17,7 @@ const JOBS = [
     text:'Traceurs de chantier et peintures de marquage.' },
   { name:'Forestier',               color:'#2e8714', img:'assets/img/univers-forestier.jpg',
     text:'Marquage, de la production du bois à sa transformation.' },
-  { name:'Ligne et signalisation',  color:'#a041cc', img:'assets/img/univers-ligne.jpg',
+  { name:'Ligne et signalisation',  color:'#a041cc', img:'assets/img/univers-signalisation.jpg',
     text:'Des aérosols pour le balisage, la délimitation et la signalisation.' },
   { name:'Évènementiel',            color:'#6584fe', img:'assets/img/c4.jpg',
     text:'Baliser, délimiter et guider le public le temps d’un évènement.' },
