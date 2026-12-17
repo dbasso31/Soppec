@@ -43,7 +43,7 @@ renderer.toneMapping = THREE.NoToneMapping; /* v2 : couleurs fluo franches comme
 renderer.toneMappingExposure = .68; /* v2 : plus sombre */
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
-camera.position.set(0, 4, 22);
+camera.position.set(0, 6, 22);
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
 /* ---------- Environment (studio softboxes drawn on a canvas) ---------- */
@@ -389,7 +389,7 @@ function frame(now){
   accentCol.lerp(accentTarget, 1-Math.exp(-dt*5));
   accent.color.copy(accentCol);
   camera.position.x += (mx*.7 - camera.position.x)*.05;
-  camera.position.y += (4 - my*.4 - camera.position.y)*.05; /* v2 : vue plongeante pour voir le cercle */
+  camera.position.y += (6 - my*.4 - camera.position.y)*.05; /* v2 : vue plongeante pour voir le cercle */
   camera.lookAt(0,-.2,-R_Z);
   renderer.render(scene,camera);
   raf = inView ? requestAnimationFrame(frame) : 0;
