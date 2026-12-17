@@ -87,8 +87,9 @@ const capVi = i => i / CAP_LAST;                       // v du i-ème point du p
 function makeCapTexture(hex){
   const W = 1024, H = 1024;
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; };
-  const [c, g] = mk(), [cb, b] = mk();
+  const [c, g] = mk(), [cb, b] = mk(), [cr, rg] = mk();
   const Y = v => H*(1 - v);
+  rg.fillStyle = 'rgb(97,97,97)'; rg.fillRect(0,0,W,H);   // rugosité du plastique coloré (~.38)
   g.fillStyle = hex; g.fillRect(0,0,W,H);
   b.fillStyle = '#808080'; b.fillRect(0,0,W,H);
   const cx = W/2;
@@ -101,7 +102,17 @@ function makeCapTexture(hex){
     g.fillStyle = `rgb(${18+20*sh|0},${18+20*sh|0},${20+20*sh|0})`; g.fillRect(cx-hw, y, 2*hw, 1);
     b.fillStyle = '#b8b8b8'; b.fillRect(cx-hw-7, y, 2*hw+14, 1);
     b.fillStyle = '#262626'; b.fillRect(cx-hw, y, 2*hw, 1);
+    rg.fillStyle = 'rgb(200,200,200)'; rg.fillRect(cx-hw, y, 2*hw, 1);   // plastique noir mat (~.78)
   }
+  // grain du plastique noir : bruit fin dans la fenêtre (couleur, relief, rugosité)
+  { const x0 = Math.floor(cx - hw0 - 2), w = Math.ceil(2*hw0 + 4), y0 = Math.floor(yTop), h = Math.ceil(yBot - yTop);
+    const gi = g.getImageData(x0,y0,w,h), bi = b.getImageData(x0,y0,w,h), ri = rg.getImageData(x0,y0,w,h);
+    for (let i = 0; i < gi.data.length; i += 4){
+      if (bi.data[i] > 60) continue;                     // seulement dans le creux noir
+      const n = Math.random() - .5;
+      for (let k = 0; k < 3; k++){ gi.data[i+k] = Math.max(0, gi.data[i+k] + n*7); bi.data[i+k] = 38 + n*24; ri.data[i+k] = 200 + n*40; }
+    }
+    g.putImageData(gi,x0,y0); b.putImageData(bi,x0,y0); rg.putImageData(ri,x0,y0); }
   // flèche vers la gauche : gris foncé cerné de clair, comme sur la photo
   const my = yTop + (yBot - yTop)*.5, aw = W*.19, ah = 48, at = 17;
   const ar = new Path2D(); ar.moveTo(cx-aw*.55,my); ar.lineTo(cx-aw*.1,my-ah); ar.lineTo(cx-aw*.1,my-at); ar.lineTo(cx+aw*.55,my-at);
@@ -120,12 +131,15 @@ function makeCapTexture(hex){
   g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, yJ0-2, W, 4); b.fillStyle = '#383838'; b.fillRect(0, yJ0-2, W, 5);
   const tex = cv => { const t = new THREE.CanvasTexture(cv); t.anisotropy = maxAniso; t.wrapS = THREE.RepeatWrapping; t.offset.x = .5; return t; };
   const map = tex(c); map.encoding = THREE.sRGBEncoding;
-  return {map, bump: tex(cb)};
+  return {map, bump: tex(cb), rough: tex(cr)};
 }
 function makeCollarTexture(){
   const c = document.createElement('canvas'); c.width = 1024; c.height = 64;
   const g = c.getContext('2d');
   g.fillStyle = '#232325'; g.fillRect(0,0,1024,64);
+  const im = g.getImageData(0,0,1024,64);
+  for (let i = 0; i < im.data.length; i += 4){ const n = (Math.random() - .5)*12; for (let k = 0; k < 3; k++) im.data[i+k] += n; }  // grain
+  g.putImageData(im,0,0);
   for (let i = 0; i < 16; i++){ const x = i/16*1024; g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x,0,2,64); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x+2,0,3,64); }
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso; t.wrapS = THREE.RepeatWrapping;
   return t;
@@ -153,9 +167,9 @@ function mat(Cls, opt, env=1){ const m = new Cls(Object.assign({side:THREE.Doubl
 function buildCan(hex){
   const metal = mat(THREE.MeshStandardMaterial,{color:0xe2e3e6,metalness:1,roughness:.28}, 1);
   const label = mat(THREE.MeshPhysicalMaterial,{map:labelTex,roughness:.5,metalness:0,clearcoat:.12,clearcoatRoughness:.4}, .28);
-  const band  = mat(THREE.MeshStandardMaterial,{map:collarTex,roughness:.6,metalness:0}, .6);
+  const band  = mat(THREE.MeshStandardMaterial,{map:collarTex,bumpMap:collarTex,bumpScale:.6,roughness:.75,metalness:0}, .6);
   const ct = makeCapTexture(hex);
-  const cap   = mat(THREE.MeshPhysicalMaterial,{map:ct.map,bumpMap:ct.bump,bumpScale:2,roughness:.38,metalness:0,clearcoat:.35,clearcoatRoughness:.35}, .8);
+  const cap   = mat(THREE.MeshPhysicalMaterial,{map:ct.map,bumpMap:ct.bump,bumpScale:2,roughnessMap:ct.rough,roughness:1,metalness:0,clearcoat:.35,clearcoatRoughness:.35}, .8);
   const g = new THREE.Group();
   g.add(new THREE.Mesh(baseGeo,metal), new THREE.Mesh(labelGeo,label), new THREE.Mesh(neckGeo,metal), new THREE.Mesh(bandGeo,band), new THREE.Mesh(capGeo,cap));
   g.scale.setScalar(.78); g.position.y = -2.95;
