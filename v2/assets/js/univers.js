@@ -11,7 +11,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const GRAD = 'linear-gradient(90deg,#d99ff4,#6584fe 30%,#77c860 70%,#bfffa4)';
 
 /* Textes et visuels : Ligne et Forestier viennent des maquettes, les autres sont provisoires. */
-const DEFAULT_IMG = 'assets/img/univers-ligne.jpg';
+const DEFAULT_IMG = 'assets/img/univers-default.jpg';
 const JOBS = [
   { name:'BTP & Construction',      color:'#ff7504', img:'assets/img/univers-btp.jpg',
     text:'Traceurs de chantier et peintures de marquage.' },
