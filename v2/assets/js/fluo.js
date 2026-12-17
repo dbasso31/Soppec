@@ -40,10 +40,10 @@ const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, po
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.NoToneMapping; /* v2 : couleurs fluo franches comme sur la photo */
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = .82; /* v2 : un peu plus sombre */
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
-camera.position.set(0, 2.8, 22);
+camera.position.set(0, 4, 22);
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
 /* ---------- Environment (studio softboxes drawn on a canvas) ---------- */
@@ -134,7 +134,13 @@ function makeCollarTexture(){
 const V = (x,y) => new THREE.Vector2(x,y);
 // fond : jonc roulé, fond embouti
 const baseGeo = new THREE.LatheGeometry([[.001,.09],[.55,.06],[.8,.02],[.86,0],[.9,.015],[.93,.06],[.94,.12],[.965,.16],[.975,.2],[.96,.235],[.985,.27],[.998,.32],[1.0,.37]].map(p=>V(...p)), 96);
-const labelGeo = new THREE.CylinderGeometry(1.0,1.0,5.45,128,1,true); labelGeo.translate(0,.37+5.45/2,0);
+/* étiquette sur un corps aux bords arrondis (haut et bas), v recalé sur la hauteur pour ne pas déformer l'image */
+const LB0 = .37, LB1 = 5.82, labelPts = [];
+for (let i = 0; i <= 6; i++){ const a = i/6*Math.PI/2; labelPts.push(V(.975 + .025*Math.sin(a), LB0 + .1*(1 - Math.cos(a)))); }
+for (let i = 0; i <= 6; i++){ const a = i/6*Math.PI/2; labelPts.push(V(.975 + .025*Math.cos(a), LB1 - .1 + .1*Math.sin(a))); }
+const labelGeo = new THREE.LatheGeometry(labelPts, 128);
+{ const pos = labelGeo.attributes.position, uv = labelGeo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setY(i, (pos.getY(i) - LB0)/(LB1 - LB0)); uv.needsUpdate = true; }
 // épaulement : bande métal entre l'étiquette et la bague
 const neckGeo = new THREE.LatheGeometry([[1.0,5.82],[1.0,5.95],[.99,5.99],[.975,6.02]].map(p=>V(...p)), 96);
 const bandGeo = new THREE.LatheGeometry([[.975,6.02],[.995,6.04],[.998,6.45],[.98,6.47],[.001,6.47]].map(p=>V(...p)), 96);
@@ -183,8 +189,8 @@ function setBright(can, b){
 }
 
 /* ---------- Ring of cans ---------- */
-const ring = new THREE.Group(); ring.position.y = .23; scene.add(ring);
-const ringOut = new THREE.Group(); ringOut.position.y = .23; scene.add(ringOut); // anneau sortant pendant un changement de gamme
+const ring = new THREE.Group(); ring.position.y = .5; scene.add(ring);
+const ringOut = new THREE.Group(); ringOut.position.y = .5; scene.add(ringOut); // anneau sortant pendant un changement de gamme
 function makeCans(colors, build){
   return colors.map((c,i) => {
     const can = build(c.hex);
@@ -213,7 +219,7 @@ function layout(time, now){
     const x = Math.sin(th)*R_X, z = (Math.cos(th)-1)*R_Z;
     c.pos.position.set(x, .06*Math.sin(c.i*1.9 + time*.9), z);
     c.pivot.rotation.set(0, 0, 0);
-    c.spin.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z) + .04*Math.sin(time*.6 + c.i);
+    c.spin.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z) + d*STEP*.9 + .04*Math.sin(time*.6 + c.i); // rotation sur elles-mêmes quand le cercle tourne
     setBright(c, 1);
     const appear = Math.min(1, Math.max(0,(intro - ad*.12)/.9));
     const e = 1 - Math.pow(1-appear,3);
@@ -358,7 +364,7 @@ function frame(now){
   accentCol.lerp(accentTarget, 1-Math.exp(-dt*5));
   accent.color.copy(accentCol);
   camera.position.x += (mx*.7 - camera.position.x)*.05;
-  camera.position.y += (2.8 - my*.4 - camera.position.y)*.05; /* v2 : vue plongeante pour voir le cercle */
+  camera.position.y += (4 - my*.4 - camera.position.y)*.05; /* v2 : vue plongeante pour voir le cercle */
   camera.lookAt(0,-.2,-R_Z);
   renderer.render(scene,camera);
   raf = inView ? requestAnimationFrame(frame) : 0;
