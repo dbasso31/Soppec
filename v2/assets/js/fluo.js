@@ -39,11 +39,11 @@ const canvas = document.getElementById('fluo-gl');
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
-renderer.toneMapping = THREE.NoToneMapping; /* v2 : couleurs fluo franches comme sur la photo */
-renderer.toneMappingExposure = .68; /* v2 : plus sombre */
+renderer.toneMapping = THREE.ACESFilmicToneMapping; /* v2 : rendu photo (couleurs moins « néon »), plus sombre */
+renderer.toneMappingExposure = .78;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
-camera.position.set(0, 6, 22);
+camera.position.set(0, 8, 22);
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
 /* ---------- Environment (studio softboxes drawn on a canvas) ---------- */
@@ -69,7 +69,7 @@ scene.environment = pmrem.fromEquirectangular(envTex).texture;
 
 /* ---------- Lights ---------- */
 /* v2 : éclairage packshot, doux et homogène, identique pour toutes les bombes */
-const key = new THREE.DirectionalLight(0xffffff, .9);
+const key = new THREE.DirectionalLight(0xfff6ec, .8);
 key.position.set(-6, 8, 16); key.target.position.set(0,0,0);
 scene.add(key, key.target);
 const fill = new THREE.DirectionalLight(0xffffff, .55); fill.position.set(8, 4, 12); scene.add(fill);
@@ -86,13 +86,27 @@ const SKIRT = [[1.006,6.47],[1.006,6.53],[.998,6.56],[.996,6.8]];
 const DOME = [[.985,6.85],[.97,6.92],[.945,7.0],[.915,7.08],[.885,7.15],[.84,7.22],[.785,7.29],[.72,7.35],[.65,7.4],[.58,7.44],[.51,7.47],[.47,7.48],[.445,7.47],[.435,7.43],[.435,7.36]];
 const CAP_PTS = SKIRT.concat(DOME), CAP_LAST = CAP_PTS.length - 1;
 const capVi = i => i / CAP_LAST;                       // v du i-ème point du profil
+/* bruits partagés (créés une fois) : taches douces + grain fin */
+const SMUDGE = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#808080'; g.fillRect(0,0,512,512); g.filter = 'blur(18px)';
+  for (let i = 0; i < 140; i++){ const v = 60 + Math.random()*140 | 0; g.fillStyle = `rgba(${v},${v},${v},.5)`;
+    g.beginPath(); g.ellipse(Math.random()*512, Math.random()*512, 10 + Math.random()*50, 6 + Math.random()*30, Math.random()*3, 0, 7); g.fill(); }
+  g.filter = 'none'; return c; })();
+const SMUDGE_FINE = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  const im = g.createImageData(512,512); for (let i = 0; i < im.data.length; i += 4){ const v = 100 + Math.random()*56; im.data[i]=im.data[i+1]=im.data[i+2]=v; im.data[i+3]=255; }
+  g.putImageData(im,0,0); return c; })();
 function makeCapTexture(hex){
   const W = 1024, H = 1024;
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; };
   const [c, g] = mk(), [cb, b] = mk(), [cr, rg] = mk();
   const Y = v => H*(1 - v);
-  rg.fillStyle = 'rgb(38,38,38)'; rg.fillRect(0,0,W,H);   // plastique coloré brillant (~.15)
+  /* plastique injecté satiné : rugosité ~.3 avec traces/variations douces, léger « peau d'orange » en relief,
+     couleur un peu plus sombre dans les creux (bas de la jupe, autour de la fenêtre) */
+  rg.fillStyle = 'rgb(78,78,78)'; rg.fillRect(0,0,W,H); rg.globalAlpha = .55; rg.drawImage(SMUDGE,0,0,W,H); rg.globalAlpha = 1;
   g.fillStyle = hex; g.fillRect(0,0,W,H);
+  g.globalCompositeOperation = 'multiply'; g.globalAlpha = .1; g.drawImage(SMUDGE,0,0,W,H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  const sh = g.createLinearGradient(0,H*(1-capVi(SKIRT.length-1)),0,H); sh.addColorStop(0,'rgba(0,0,0,0)'); sh.addColorStop(1,'rgba(0,0,0,.18)');
+  g.fillStyle = sh; g.fillRect(0,H*(1-capVi(SKIRT.length-1)),W,H);
   b.fillStyle = '#808080'; b.fillRect(0,0,W,H);
   const cx = W/2;
   // fenêtre : ±41° autour de l'avant, du bas du dôme jusque près du sommet, coins arrondis
@@ -121,11 +135,7 @@ function makeCapTexture(hex){
   ar.lineTo(cx+aw*.55,my+at); ar.lineTo(cx-aw*.1,my+at); ar.lineTo(cx-aw*.1,my+ah); ar.closePath();
   g.fillStyle = '#0c0c0d'; g.fill(ar); g.strokeStyle = 'rgba(200,200,205,.55)'; g.lineWidth = 3; g.stroke(ar);
   b.fillStyle = '#4a4a4a'; b.fill(ar);
-  // rainures discrètes sur les côtés et l'arrière du dôme
-  const yS = Y(capVi(SKIRT.length - 1)), yG = Y(capVi(SKIRT.length + 11));
-  [.2,.26,.32,.68,.74,.8,.04,.12,.88,.96].forEach(u => { const x = u*W;
-    g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(x, yG, 3, yS-yG); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x+3, yG, 2, yS-yG);
-    b.fillStyle = '#505050'; b.fillRect(x, yG, 4, yS-yG); });
+  // (v2 : les nervures du dôme sont maintenant en relief, voir RIB_U plus bas)
   // jupe : crans + joint avec le dôme
   const yJ0 = Y(capVi(SKIRT.length - 1)), yJ1 = H;
   for (let i = 0; i < 20; i++){ const x = i/20*W;
@@ -162,6 +172,19 @@ const neckGeo = new THREE.LatheGeometry([[1.0,5.82],[1.0,5.95],[.99,5.99],[.975,
 const bandGeo = new THREE.LatheGeometry([[.975,6.02],[.995,6.04],[.998,6.45],[.98,6.47],[.001,6.47]].map(p=>V(...p)), 96);
 const capGeo = new THREE.LatheGeometry(CAP_PTS.map(p=>V(...p)), 128);
 const collarTex = makeCollarTexture();
+/* nervures en relief sur le dôme (épaisseur réelle), de part et d'autre de la fenêtre et à l'arrière */
+const RIB_U = [.2,.26,.32,.68,.74,.8,.04,.12,.88,.96];
+const ribGeo = (() => {
+  const prof = [SKIRT[SKIRT.length-1]].concat(DOME.slice(0,10));
+  const geos = RIB_U.map(u => { const ph = (u - .5)*Math.PI*2;
+    const pts = prof.map(([rr,y]) => new THREE.Vector3((rr+.004)*Math.sin(ph), y, (rr+.004)*Math.cos(ph)));
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, .024, 8, false); });
+  // fusion manuelle (pas de BufferGeometryUtils dans three.min.js)
+  const n = geos.reduce((a,g)=>a+g.attributes.position.count,0), pos = new Float32Array(n*3), nor = new Float32Array(n*3), idx = [];
+  let o = 0; geos.forEach(g => { pos.set(g.attributes.position.array, o*3); nor.set(g.attributes.normal.array, o*3);
+    g.index.array.forEach(k => idx.push(k + o)); o += g.attributes.position.count; });
+  const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.BufferAttribute(pos,3)); m.setAttribute('normal', new THREE.BufferAttribute(nor,3)); m.setIndex(idx);
+  return m; })();
 /* bouchon intérieur noir visible par le trou du sommet + buse */
 const innerGeo = new THREE.LatheGeometry([[.44,7.36],[.43,7.38],[.38,7.4],[.2,7.41],[.001,7.41]].map(p=>V(...p)), 64);
 const nozGeo = new THREE.LatheGeometry([[.001,7.48],[.1,7.48],[.12,7.46],[.12,7.41]].map(p=>V(...p)), 32);
@@ -177,14 +200,15 @@ function buildCan(hex){
   const label = mat(THREE.MeshPhysicalMaterial,{map:labelTex,roughness:.3,metalness:0,clearcoat:.9,clearcoatRoughness:.08}, .3);
   const band  = mat(THREE.MeshStandardMaterial,{map:collarTex,bumpMap:collarTex,bumpScale:.8,roughness:.88,metalness:0}, .5);
   const ct = makeCapTexture(hex);
-  const cap   = mat(THREE.MeshPhysicalMaterial,{map:ct.map,bumpMap:ct.bump,bumpScale:2,roughnessMap:ct.rough,roughness:1,metalness:0,clearcoat:0}, .8);
+  const cap   = mat(THREE.MeshPhysicalMaterial,{map:ct.map,bumpMap:ct.bump,bumpScale:2,roughnessMap:ct.rough,roughness:1,metalness:0,clearcoat:.35,clearcoatRoughness:.28,specularIntensity:.7}, .9);
   const g = new THREE.Group();
   const inner = mat(THREE.MeshStandardMaterial,{color:0x2a2a2c,map:grainTex,bumpMap:grainTex,bumpScale:.6,roughness:.88,metalness:0}, .5);
   const noz = mat(THREE.MeshStandardMaterial,{color:0x18181a,roughness:.6,metalness:0}, .5);
+  const rib = mat(THREE.MeshPhysicalMaterial,{color:new THREE.Color(hex).convertSRGBToLinear(),roughness:.3,metalness:0,clearcoat:.35,clearcoatRoughness:.28,specularIntensity:.7}, .9);
   g.add(new THREE.Mesh(baseGeo,metal), new THREE.Mesh(labelGeo,label), new THREE.Mesh(neckGeo,metal), new THREE.Mesh(bandGeo,band), new THREE.Mesh(capGeo,cap),
-        new THREE.Mesh(innerGeo,inner), new THREE.Mesh(nozGeo,noz));
+        new THREE.Mesh(innerGeo,inner), new THREE.Mesh(nozGeo,noz), new THREE.Mesh(ribGeo,rib));
   g.scale.setScalar(.78); g.position.y = -2.95;
-  return {obj:g, mats:[metal,label,band,cap,inner,noz]};
+  return {obj:g, mats:[metal,label,band,cap,inner,noz,rib]};
 }
 /* ---------- TRACING PRO : corps fin, étiquette déroulée depuis la photo produit, capot transparent ---------- */
 const tracingTex = new THREE.TextureLoader().load('assets/img/tracing/label.jpg', () => wake && wake());
@@ -214,8 +238,8 @@ function setBright(can, b){
 }
 
 /* ---------- Ring of cans ---------- */
-const ring = new THREE.Group(); ring.position.y = .5; scene.add(ring);
-const ringOut = new THREE.Group(); ringOut.position.y = .5; scene.add(ringOut); // anneau sortant pendant un changement de gamme
+const ring = new THREE.Group(); ring.position.y = .95; scene.add(ring);
+const ringOut = new THREE.Group(); ringOut.position.y = .95; scene.add(ringOut); // anneau sortant pendant un changement de gamme
 function makeCans(colors, build){
   return colors.map((c,i) => {
     const can = build(c.hex);
@@ -389,7 +413,7 @@ function frame(now){
   accentCol.lerp(accentTarget, 1-Math.exp(-dt*5));
   accent.color.copy(accentCol);
   camera.position.x += (mx*.7 - camera.position.x)*.05;
-  camera.position.y += (6 - my*.4 - camera.position.y)*.05; /* v2 : vue plongeante pour voir le cercle */
+  camera.position.y += (8 - my*.4 - camera.position.y)*.05; /* v2 : vue plongeante pour voir le cercle */
   camera.lookAt(0,-.2,-R_Z);
   renderer.render(scene,camera);
   raf = inView ? requestAnimationFrame(frame) : 0;
