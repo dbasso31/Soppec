@@ -194,8 +194,11 @@ const labelTex = new THREE.TextureLoader().load('assets/img/fluo-label.jpg', () 
 labelTex.encoding = THREE.sRGBEncoding; labelTex.anisotropy = maxAniso; labelTex.wrapS = THREE.RepeatWrapping; labelTex.offset.x = .5;
 
 function mat(Cls, opt, env=1){ const m = new Cls(Object.assign({side:THREE.DoubleSide}, opt)); m.userData.col = m.color.clone(); m.userData.env = env; return m; }
-function buildCan(hex){
-  const metal = mat(THREE.MeshStandardMaterial,{color:0xe2e3e6,metalness:1,roughness:.14}, 1);
+function buildCan(hex0){
+  /* couleurs légèrement désaturées (-18 %) */
+  const hsl = {}; new THREE.Color(hex0).getHSL(hsl); const hex = '#' + new THREE.Color().setHSL(hsl.h, hsl.s*.82, hsl.l).getHexString();
+  /* métal gris clair comme sur le packshot : alu satiné qui garde de la lumière diffuse même devant un fond sombre */
+  const metal = mat(THREE.MeshStandardMaterial,{color:0xd4d5d8,metalness:.45,roughness:.3}, 1.4);
   const label = mat(THREE.MeshPhysicalMaterial,{map:labelTex,roughness:.22,metalness:.55,clearcoat:1,clearcoatRoughness:.06}, .9); // impression sur métal : reflets métalliques brillants
   const band  = mat(THREE.MeshStandardMaterial,{map:collarTex,roughness:.62,metalness:0}, .6);
   const ct = makeCapTexture(hex);
