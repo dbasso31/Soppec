@@ -276,8 +276,8 @@ function layout(time, now){
   cans.forEach(c => {
     const d = wrap(c.i - cur), ad = Math.abs(d), th = d * Math.PI * 2 / N;
     const f = Math.exp(-d*d*3);                                  // 1 pour la bombe de devant, 0 ailleurs (transition douce)
-    const x = Math.sin(th)*R_X, z = (Math.cos(th)-1)*R_Z + 7.2*f;  // celle de devant s'avance vers la caméra
-    c.pos.position.set(x, .06*Math.sin(c.i*1.9 + time*.9) + 3.0*f, z);
+    const x = Math.sin(th)*R_X, z = (Math.cos(th)-1)*R_Z + 5.4*f;  // celle de devant s'avance vers la caméra
+    c.pos.position.set(x, .06*Math.sin(c.i*1.9 + time*.9) + 2.3*f, z);
     c.pivot.rotation.set(0, 0, -THREE.MathUtils.degToRad(5)*f);  // et s'incline de 5° (anti-trigo = sens horaire)
     c.spin.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z) + d*STEP*.9 + .04*Math.sin(time*.6 + c.i); // rotation sur elles-mêmes quand le cercle tourne
     setBright(c, 1 - .55*smooth(N/2 - 1.8, N/2 - 1, ad));         // les 3 du fond à 45 % de luminosité
