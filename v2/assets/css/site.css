@@ -127,14 +127,14 @@ svg{display:block}
 .uv-item{border-top:1px solid #62626233}
 .uv-head{display:block;width:100%;padding:30px 0;text-align:left;font:inherit;color:var(--ink);background:none;border:0;cursor:pointer;transition:padding-bottom .55s var(--ease)}
 .uv-head:focus-visible{outline:2px solid var(--violet);outline-offset:4px;border-radius:2px}
-.uv-ttl{display:inline-block;font-weight:700;font-size:26px;line-height:30px;letter-spacing:-.26px;transition:transform .55s var(--ease),color .35s}
+.uv-ttl{display:inline-block;font-weight:700;font-size:26px;line-height:30px;letter-spacing:-.26px;transition:color .35s}
 .uv-ttl.grad{background:var(--c);-webkit-background-clip:text;background-clip:text}
 .uv-item.on .uv-head{padding-bottom:0}
-.uv-item.on .uv-ttl{color:var(--c);transform:translateX(var(--shift,0px))}
+.uv-item.on .uv-ttl{color:var(--c)}
 .uv-item.on .uv-ttl.grad{color:transparent}
 .uv-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
 .uv-item.on .uv-more{grid-template-rows:1fr}
-.uv-more>div{overflow:hidden;text-align:center}
+.uv-more>div{overflow:hidden}
 .uv-more p{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--ink);opacity:0;transform:translateY(8px);transition:opacity .3s,transform .45s var(--ease)}
 .uv-more .btn{margin:20px 0 30px;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .45s var(--ease),background .25s,color .25s,border-color .25s}
 .uv-more .btn svg{width:14px;height:14px}
@@ -148,10 +148,16 @@ svg{display:block}
 /* même transition que le diaporama du hero : masque oblique + translation */
 .uv-slide.anim{transition:clip-path .85s var(--ease-s)}
 .uv-slide.anim img{transition:transform .85s var(--ease-s),filter .85s var(--ease-s)}
-/* cadre de 20 px dans la couleur du métier (dégradé possible pour Colors) */
-.uv-frame{position:absolute;inset:0;z-index:4;padding:20px;border-radius:4px;background:var(--c,transparent);opacity:0;pointer-events:none;transition:opacity .5s var(--ease);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.uv-visual.framed .uv-frame{opacity:1}
+/* cadre de 20 px dans la couleur du métier (dégradé possible pour Colors) :
+   il se propage autour de l'image (balayage depuis le coin haut gauche) et se retire à l'inverse */
+@property --sweep{syntax:'<angle>';inherits:false;initial-value:0deg}
+.uv-frame{position:absolute;inset:0;z-index:4;padding:20px;border-radius:4px;background:var(--c,transparent);pointer-events:none;
+  --sweep:0deg;transition:--sweep .4s cubic-bezier(.55,0,.75,.2);
+  -webkit-mask:conic-gradient(from -53deg,#000 var(--sweep),transparent 0),linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:source-in,xor;
+  mask:conic-gradient(from -53deg,#000 var(--sweep),transparent 0),linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:intersect,exclude}
+.uv-frame.on{--sweep:360deg;transition:--sweep .7s cubic-bezier(.3,0,.2,1)}
 
 /* ---------- savoir-faire ---------- */
 .savoir{position:relative;overflow:clip;background:#f3f4f6;padding:92px 0 110px}

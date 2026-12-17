@@ -1,6 +1,5 @@
 /* Section « Nos univers » (v2, d'après les maquettes Figma « UI/univers »).
-   - liste des six métiers en accordéon : au survol (ou clic / focus), le titre se centre
-     et prend la couleur du métier, la description et le bouton « À propos » se déplient
+   - liste des six métiers en accordéon : au survol (ou clic / focus), le titre prend la couleur du métier (aligné à gauche), la description et le bouton « À propos » se déplient
    - le grand visuel change avec la même transition que le diaporama du hero
      (masque oblique qui balaie + légère translation), et prend un cadre de 20 px
      dans la couleur du métier                                                   */
@@ -51,14 +50,6 @@ const items = JOBS.map((J, i) => {
   return { li, head, ttl: li.querySelector('.uv-ttl'), btn: li.querySelector('.btn') };
 });
 
-/* décalage pour centrer le titre (le centrage est animé en translation) */
-function measure(){
-  items.forEach(it => it.li.style.setProperty('--shift', Math.max(0, (it.head.clientWidth - it.ttl.offsetWidth) / 2) + 'px'));
-}
-measure();
-addEventListener('resize', measure);
-if (document.fonts) document.fonts.ready.then(measure);
-
 /* ----- visuels ----- */
 function makeSlide(src){
   const s = document.createElement('div'); s.className = 'uv-slide';
@@ -103,8 +94,44 @@ function activate(i){
     it.head.setAttribute('aria-expanded', on);
     it.btn.tabIndex = on ? 0 : -1;
   });
-  vis.style.setProperty('--c', JOBS[i].color);
-  vis.classList.add('framed');
+  setFrame(JOBS[i].color);
   showSlide(slides[i], prev < 0 || i > prev ? 1 : -1);
 }
+
+/* retour à l'état initial (aucun métier, visuel par défaut sans cadre) */
+function reset(){
+  if (active < 0) return;
+  active = -1;
+  items.forEach(it => { it.li.classList.remove('on'); it.head.setAttribute('aria-expanded', false); it.btn.tabIndex = -1; });
+  setFrame(null);
+  showSlide(defSlide, -1);
+}
+
+/* ----- cadre : se retire complètement (effet inverse), puis la nouvelle couleur se propage ----- */
+const frame = vis.querySelector('.uv-frame');
+const HIDE = 400;
+let frameCol = null, frameT = 0, wanted = null;
+function setFrame(col){
+  wanted = col;
+  clearTimeout(frameT);
+  if (reduce){ frameCol = col; if (col) frame.style.setProperty('--c', col); frame.classList.toggle('on', !!col); return; }
+  if (frame.classList.contains('on') && frameCol !== col){
+    frame.classList.remove('on');                        // retrait
+    frameT = setTimeout(() => apply(wanted), HIDE);
+  } else apply(col);
+}
+function apply(col){
+  frameCol = col;
+  if (!col) return;
+  frame.style.setProperty('--c', col);
+  frame.getBoundingClientRect();
+  frame.classList.add('on');                             // propagation
+}
+
+/* survol hors de la liste et du visuel : état initial (petit délai pour traverser l'espace entre les deux) */
+let leaveT = 0;
+[list, vis].forEach(el => {
+  el.addEventListener('mouseenter', () => clearTimeout(leaveT));
+  el.addEventListener('mouseleave', () => { clearTimeout(leaveT); leaveT = setTimeout(reset, 120); });
+});
 })();
