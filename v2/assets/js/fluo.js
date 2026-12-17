@@ -113,20 +113,12 @@ function makeCapTexture(hex){
     const t = ((y - yTop)/(yBot - yTop))*2 - 1, k = Math.pow(1 - Math.pow(Math.abs(t),5), .2);
     const hw = hw0 * k, sh = .5 + .5*(y - yTop)/(yBot - yTop);   // un peu plus clair en bas (reflet du sol)
     g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(cx-hw-5, y, 2*hw+10, 1);
-    g.fillStyle = `rgb(${18+20*sh|0},${18+20*sh|0},${20+20*sh|0})`; g.fillRect(cx-hw, y, 2*hw, 1);
+    g.fillStyle = `rgb(${40+12*sh|0},${40+12*sh|0},${43+12*sh|0})`; g.fillRect(cx-hw, y, 2*hw, 1);
     b.fillStyle = '#b8b8b8'; b.fillRect(cx-hw-7, y, 2*hw+14, 1);
     b.fillStyle = '#262626'; b.fillRect(cx-hw, y, 2*hw, 1);
-    rg.fillStyle = 'rgb(215,215,215)'; rg.fillRect(cx-hw, y, 2*hw, 1);   // plastique noir mat (~.85)
+    rg.fillStyle = 'rgb(165,165,165)'; rg.fillRect(cx-hw, y, 2*hw, 1);   // plastique noir satiné-mat (~.65)
   }
-  // grain du plastique noir : bruit fin dans la fenêtre (couleur, relief, rugosité)
-  { const x0 = Math.floor(cx - hw0 - 2), w = Math.ceil(2*hw0 + 4), y0 = Math.floor(yTop), h = Math.ceil(yBot - yTop);
-    const gi = g.getImageData(x0,y0,w,h), bi = b.getImageData(x0,y0,w,h), ri = rg.getImageData(x0,y0,w,h);
-    for (let i = 0; i < gi.data.length; i += 4){
-      if (bi.data[i] > 60) continue;                     // seulement dans le creux noir
-      const n = Math.random() - .5;
-      for (let k = 0; k < 3; k++){ gi.data[i+k] = Math.max(0, gi.data[i+k] + n*7); bi.data[i+k] = 38 + n*24; ri.data[i+k] = 215 + n*40; }
-    }
-    g.putImageData(gi,x0,y0); b.putImageData(bi,x0,y0); rg.putImageData(ri,x0,y0); }
+  // (v2 : plastique noir lisse et mat comme sur le modèle : plus de grain)
   // flèche d'après le modèle : fine, ~63 % de la largeur de la fenêtre, légèrement décalée à droite, à mi-hauteur ;
   // pointe longue (la moitié de la flèche), tige fine ; en relief sombre (ombre dessous, arête claire dessus)
   const L = W*.154, x0 = cx - L*.5 + W*.012, xh = x0 + L*.5, x1 = x0 + L, my = yTop + (yBot - yTop)*.48, ah = 44, at = 11;
@@ -149,10 +141,7 @@ function makeCapTexture(hex){
 function makeCollarTexture(){
   const c = document.createElement('canvas'); c.width = 1024; c.height = 64;
   const g = c.getContext('2d');
-  g.fillStyle = '#232325'; g.fillRect(0,0,1024,64);
-  const im = g.getImageData(0,0,1024,64);
-  for (let i = 0; i < im.data.length; i += 4){ const n = (Math.random() - .5)*12; for (let k = 0; k < 3; k++) im.data[i+k] += n; }  // grain
-  g.putImageData(im,0,0);
+  g.fillStyle = '#2e2e31'; g.fillRect(0,0,1024,64);
   for (let i = 0; i < 16; i++){ const x = i/16*1024; g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x,0,2,64); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x+2,0,3,64); }
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso; t.wrapS = THREE.RepeatWrapping;
   return t;
@@ -208,11 +197,11 @@ function mat(Cls, opt, env=1){ const m = new Cls(Object.assign({side:THREE.Doubl
 function buildCan(hex){
   const metal = mat(THREE.MeshStandardMaterial,{color:0xe2e3e6,metalness:1,roughness:.14}, 1);
   const label = mat(THREE.MeshPhysicalMaterial,{map:labelTex,roughness:.22,metalness:.55,clearcoat:1,clearcoatRoughness:.06}, .9); // impression sur métal : reflets métalliques brillants
-  const band  = mat(THREE.MeshStandardMaterial,{map:collarTex,bumpMap:collarTex,bumpScale:.8,roughness:.88,metalness:0}, .5);
+  const band  = mat(THREE.MeshStandardMaterial,{map:collarTex,roughness:.62,metalness:0}, .6);
   const ct = makeCapTexture(hex);
   const cap   = mat(THREE.MeshPhysicalMaterial,{map:ct.map,bumpMap:ct.bump,bumpScale:2,roughnessMap:ct.rough,roughness:1,metalness:0,clearcoat:.35,clearcoatRoughness:.28,specularIntensity:.7}, .9);
   const g = new THREE.Group();
-  const inner = mat(THREE.MeshStandardMaterial,{color:0x2a2a2c,map:grainTex,bumpMap:grainTex,bumpScale:.6,roughness:.88,metalness:0}, .5);
+  const inner = mat(THREE.MeshStandardMaterial,{color:0x2c2c2f,roughness:.62,metalness:0}, .6);
   const noz = mat(THREE.MeshStandardMaterial,{color:0x18181a,roughness:.6,metalness:0}, .5);
   const rib = mat(THREE.MeshPhysicalMaterial,{color:new THREE.Color(hex).convertSRGBToLinear(),roughness:.3,metalness:0,clearcoat:.35,clearcoatRoughness:.28,specularIntensity:.7}, .9);
   g.add(new THREE.Mesh(baseGeo,metal), new THREE.Mesh(labelGeo,label), new THREE.Mesh(neckGeo,metal), new THREE.Mesh(bandGeo,band), new THREE.Mesh(capGeo,cap),
