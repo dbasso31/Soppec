@@ -13,7 +13,7 @@ const GRAD = 'linear-gradient(90deg,#d99ff4,#6584fe 30%,#77c860 70%,#bfffa4)';
 /* Textes et visuels : Ligne et Forestier viennent des maquettes, les autres sont provisoires. */
 const DEFAULT_IMG = 'assets/img/univers-ligne.jpg';
 const JOBS = [
-  { name:'BTP & Construction',      color:'#ff7504', img:'assets/img/c1.jpg',
+  { name:'BTP & Construction',      color:'#ff7504', img:'assets/img/univers-btp.jpg',
     text:'Traceurs de chantier et peintures de marquage.' },
   { name:'Forestier',               color:'#2e8714', img:'assets/img/univers-forestier.jpg',
     text:'Marquage, de la production du bois à sa transformation.' },
