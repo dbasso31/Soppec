@@ -270,11 +270,12 @@ function layout(time, now){
   const intro = (now - appearT0)/1000 - .25;
   cans.forEach(c => {
     const d = wrap(c.i - cur), ad = Math.abs(d), th = d * Math.PI * 2 / N;
-    const x = Math.sin(th)*R_X, z = (Math.cos(th)-1)*R_Z;
-    c.pos.position.set(x, .06*Math.sin(c.i*1.9 + time*.9), z);
-    c.pivot.rotation.set(0, 0, 0);
+    const f = Math.exp(-d*d*3);                                  // 1 pour la bombe de devant, 0 ailleurs (transition douce)
+    const x = Math.sin(th)*R_X, z = (Math.cos(th)-1)*R_Z + 1.8*f;  // celle de devant s'avance vers la caméra
+    c.pos.position.set(x, .06*Math.sin(c.i*1.9 + time*.9) + .55*f, z);
+    c.pivot.rotation.set(0, 0, -THREE.MathUtils.degToRad(20)*f);  // et s'incline de 20° (anti-trigo = sens horaire)
     c.spin.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z) + d*STEP*.9 + .04*Math.sin(time*.6 + c.i); // rotation sur elles-mêmes quand le cercle tourne
-    setBright(c, 1);
+    setBright(c, 1 - .4*smooth(N/2 - 1.6, N/2 - 1, ad));          // les 3 du fond assombries de 40 %
     const appear = Math.min(1, Math.max(0,(intro - ad*.12)/.9));
     const e = 1 - Math.pow(1-appear,3);
     c.pos.scale.setScalar(Math.max(.0001, e * (1 + .04*Math.exp(-d*d*2))));
