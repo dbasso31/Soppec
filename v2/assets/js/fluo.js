@@ -40,7 +40,7 @@ const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, po
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; /* v2 : rendu photo (couleurs moins « néon »), plus sombre */
-renderer.toneMappingExposure = .75;
+renderer.toneMappingExposure = 1.0;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
 camera.position.set(0, 8, 22);
@@ -71,9 +71,9 @@ const key = new THREE.DirectionalLight(0xfff4e8, 1.6);
 key.position.set(-16, 6, 5); key.target.position.set(0,0,0);
 scene.add(key, key.target);
 const fill = new THREE.DirectionalLight(0xdfe8ff, .7); fill.position.set(14, 4, -2); scene.add(fill);   // découpe / contre-jour droite
-const rim = new THREE.DirectionalLight(0xffffff, .12); rim.position.set(0,4,14); scene.add(rim);        // débouchage de face, faible
+const rim = new THREE.DirectionalLight(0xffffff, .35); rim.position.set(0,4,14); scene.add(rim);        // débouchage de face, faible
 const accent = new THREE.PointLight(0xff5a00, 0, 28); /* conservée pour le code existant, éteinte */
-scene.add(new THREE.HemisphereLight(0xffffff, 0x303030, .18));
+scene.add(new THREE.HemisphereLight(0xffffff, 0x303030, .3));
 
 /* ---------- v2 : modèle d'après la photo produit (proportions mesurées, rayon = 1) ----------
    fond métal roulé, corps imprimé (étiquette déroulée depuis la photo), épaulement métal,
