@@ -116,36 +116,42 @@ svg{display:block}
 #hero-prev svg{transform:rotate(180deg)}
 .sq-btn:hover{background:var(--ink);color:#fff}
 
-/* ---------- univers ---------- */
-.univers{background:var(--bg);position:relative}
-.univers-viewport{position:relative;overflow:hidden;width:100%;height:1471px}
-.univers-stage{position:absolute;left:0;top:0;width:1280px;height:1471px;transform-origin:0 0;overflow:visible}
-.univers-stage .intro{position:absolute;left:36px;top:64px;width:1208px;height:170px;z-index:20;pointer-events:none}
-.univers-stage .sur{position:absolute;left:0;top:0;font:700 13px/17px var(--mono);color:var(--violet)}
-.univers-stage .line{position:absolute;left:0;height:76px;width:900px;overflow:hidden}
-.univers-stage .line span{display:block;font-weight:700;font-size:64px;line-height:70.4px;letter-spacing:-1.28px;white-space:nowrap}
-.univers-stage .cta{position:absolute;left:1016px;top:30px;height:60px;padding:12px 20px;display:flex;align-items:center;gap:12px;white-space:nowrap;border:1px solid #626262;border-radius:10px;font-weight:500;font-size:14px;letter-spacing:.28px;pointer-events:auto;transition:background .25s,color .25s}
-.univers-stage .cta:hover{background:var(--ink);color:#fff}
-.univers-stage .cta svg{width:14px;height:14px}
-.univers-stage .label{position:absolute;width:278px;z-index:2}
-.univers-stage .ttl{font-weight:700;font-size:26px;line-height:30px;letter-spacing:-.26px}
-.univers-stage .ttl.hot{position:absolute;left:0;top:0;opacity:0;pointer-events:none}
-.univers-stage .desc{margin-top:8px;font-size:14px;line-height:1.5;color:var(--muted);opacity:0}
-.univers-stage .scene{position:absolute;perspective:1100px;outline:none}
-.univers-stage .scene.front{z-index:3;cursor:pointer}
-.univers-stage .scene.front:focus-visible{outline:2px solid var(--violet);outline-offset:6px;border-radius:4px}
-.univers-stage .tilt{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
-.univers-stage .card{position:absolute;inset:0}
-.univers-stage .clip{position:absolute;overflow:hidden;background:#d9d9d9;clip-path:inset(30px 30px 0 30px round 4px)}
-.univers-stage .clip img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;transform-origin:50% 60%}
-.univers-mobile{display:none;padding-top:64px;padding-bottom:64px}
-.univers-mobile .h-xl{margin:14px 0 32px}
-.univers-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px 16px;margin-bottom:36px}
-.univers-grid a{display:block}
-.univers-grid .ph{position:relative;aspect-ratio:278/381;border-radius:4px;overflow:hidden;background:#d9d9d9}
-.univers-grid img{width:100%;height:100%;object-fit:cover}
-.univers-grid .ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--c)}
-.univers-grid span{display:block;margin-top:10px;font-weight:700;font-size:17px;line-height:1.2}
+/* ---------- univers (v2 : liste en accordéon + grand visuel, maquettes Figma) ---------- */
+.univers{background:var(--bg);padding:64px 0 120px}
+.uv-intro{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.uv-intro .h-xl{margin-top:14px;max-width:720px}
+.uv-cta{margin-top:30px;border-color:#626262}
+.uv-cta svg{width:14px;height:14px}
+.uv-body{display:grid;grid-template-columns:278px 1fr;gap:32px;margin-top:80px;align-items:start}
+.uv-list{list-style:none;margin:0;padding:0}
+.uv-item{border-top:1px solid #62626233}
+.uv-head{display:block;width:100%;padding:30px 0;text-align:left;font:inherit;color:var(--ink);background:none;border:0;cursor:pointer;transition:padding-bottom .55s var(--ease)}
+.uv-head:focus-visible{outline:2px solid var(--violet);outline-offset:4px;border-radius:2px}
+.uv-ttl{display:inline-block;font-weight:700;font-size:26px;line-height:30px;letter-spacing:-.26px;transition:transform .55s var(--ease),color .35s}
+.uv-ttl.grad{background:var(--c);-webkit-background-clip:text;background-clip:text}
+.uv-item.on .uv-head{padding-bottom:0}
+.uv-item.on .uv-ttl{color:var(--c);transform:translateX(var(--shift,0px))}
+.uv-item.on .uv-ttl.grad{color:transparent}
+.uv-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
+.uv-item.on .uv-more{grid-template-rows:1fr}
+.uv-more>div{overflow:hidden;text-align:center}
+.uv-more p{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--ink);opacity:0;transform:translateY(8px);transition:opacity .3s,transform .45s var(--ease)}
+.uv-more .btn{margin:20px 0 30px;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .45s var(--ease),background .25s,color .25s,border-color .25s}
+.uv-more .btn svg{width:14px;height:14px}
+.uv-more .btn:hover{background:var(--c-btn,var(--ink));border-color:var(--c-btn,var(--ink));color:#fff}
+.uv-item.on .uv-more p,.uv-item.on .uv-more .btn{opacity:1;transform:none;transition-delay:.15s}
+.uv-visual{position:relative;aspect-ratio:898/673;border-radius:4px;overflow:hidden;background:#d9d9d9}
+.uv-slide{position:absolute;inset:0;visibility:hidden;--ease-s:cubic-bezier(.77,0,.18,1)}
+.uv-slide.on,.uv-slide.out{visibility:visible}
+.uv-slide.on{z-index:2} .uv-slide.out{z-index:1}
+.uv-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none;will-change:transform}
+/* même transition que le diaporama du hero : masque oblique + translation */
+.uv-slide.anim{transition:clip-path .85s var(--ease-s)}
+.uv-slide.anim img{transition:transform .85s var(--ease-s),filter .85s var(--ease-s)}
+/* cadre de 20 px dans la couleur du métier (dégradé possible pour Colors) */
+.uv-frame{position:absolute;inset:0;z-index:4;padding:20px;border-radius:4px;background:var(--c,transparent);opacity:0;pointer-events:none;transition:opacity .5s var(--ease);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.uv-visual.framed .uv-frame{opacity:1}
 
 /* ---------- savoir-faire ---------- */
 .savoir{position:relative;overflow:clip;background:#f3f4f6;padding:92px 0 110px}
@@ -363,8 +369,13 @@ svg{display:block}
   .footer-brand{grid-column:1/-1}
 }
 @media (max-width:720px){
-  .univers-viewport{display:none}
-  .univers-mobile{display:block}
+  .uv-intro{flex-direction:column;gap:0}
+  .uv-cta{margin-top:24px}
+  .uv-body{grid-template-columns:1fr;gap:28px;margin-top:40px}
+  .uv-visual{order:-1}
+  .uv-ttl{font-size:22px;line-height:26px}
+  .uv-head{padding:22px 0}
+  .uv-frame{padding:10px}
   .news-grid{grid-template-columns:1fr}
   .brief-grid{grid-template-columns:1fr 1fr}
   .header-tools .icon-btn:first-child{display:none}
