@@ -23,7 +23,7 @@ const JOBS = [
     text:'Baliser, délimiter et guider le public le temps d’un évènement.' },
   { name:'Produits techniques',     color:'#bba55a', img:'assets/img/univers-techniques.jpg',
     text:'Des aérosols techniques pour l’entretien et la maintenance.' },
-  { name:'Colors',                  color:GRAD, grad:true, img:'assets/img/c6.jpg',
+  { name:'Colors',                  color:GRAD, grad:true, img:'assets/img/univers-colors.jpg',
     text:'Des couleurs pour le balisage, la délimitation et la signalisation.' },
 ];
 
