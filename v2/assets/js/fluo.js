@@ -43,21 +43,22 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
-camera.position.set(0, 0, 22);
+camera.position.set(0, 2.2, 22);
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
 /* ---------- Environment (studio softboxes drawn on a canvas) ---------- */
 function makeEnv(){
+  /* v2 : lumière du jour douce comme sur les photos produit : ciel clair et chaud, grande source floue
+     à gauche, sol gris ; plus de bandes de studio qui faisaient des reflets durs */
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
   const g = c.getContext('2d');
   const gr = g.createLinearGradient(0,0,0,512);
-  gr.addColorStop(0,'#35353a'); gr.addColorStop(.5,'#0c0c0e'); gr.addColorStop(1,'#040404');
+  gr.addColorStop(0,'#d9d4cc'); gr.addColorStop(.45,'#a8a39b'); gr.addColorStop(.52,'#6d6a66'); gr.addColorStop(1,'#3a3937');
   g.fillStyle = gr; g.fillRect(0,0,1024,512);
-  const box = (x,y,w,h,a) => { g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x,y,w,h); };
-  box(380,30,260,110,1);              // big top softbox
-  [60,250,430,600,780,960].forEach((x,i)=>box(x,110,i%2?26:44,330,.95)); // vertical strips -> long highlights
-  box(0,230,1024,6,.5);               // horizon line
-  box(150,40,120,60,.8); box(800,50,140,70,.8);
+  g.filter = 'blur(40px)';
+  g.fillStyle = 'rgba(255,248,236,.9)'; g.beginPath(); g.ellipse(330,150,200,120,0,0,Math.PI*2); g.fill(); // soleil voilé, avant-gauche
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(700,60,260,160);                                       // contre-jour doux à droite
+  g.filter = 'none';
   return c;
 }
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -66,22 +67,24 @@ envTex.mapping = THREE.EquirectangularReflectionMapping; envTex.encoding = THREE
 scene.environment = pmrem.fromEquirectangular(envTex).texture;
 
 /* ---------- Lights ---------- */
-/* v2 : lumière directionnelle (et plus un spot étroit) pour que toutes les bombes soient éclairées pareil */
-const key = new THREE.DirectionalLight(0xffffff, 1.9);
-key.position.set(-2, 9, 18); key.target.position.set(0,0,0);
+/* v2 : éclairage façon photo produit : lumière du jour douce venant d'en haut à gauche, même lumière pour toutes */
+const key = new THREE.DirectionalLight(0xfff3e2, 1.5);
+key.position.set(-10, 12, 14); key.target.position.set(0,0,0);
 scene.add(key, key.target);
-const rim = new THREE.DirectionalLight(0xffffff, .35); rim.position.set(6,4,-6); scene.add(rim);
-const accent = new THREE.PointLight(0xff5a00, 0, 28); /* v2 : plus de lumière colorée au centre */ accent.position.set(0,-5,7); scene.add(accent);
-scene.add(new THREE.AmbientLight(0xffffff, .3));
+const fill = new THREE.DirectionalLight(0xdfe6ff, .45); fill.position.set(10, 3, 10); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff, .5); rim.position.set(6,6,-8); scene.add(rim);
+const accent = new THREE.PointLight(0xff5a00, 0, 28); /* conservée pour le code existant, éteinte */
+scene.add(new THREE.HemisphereLight(0xf4efe6, 0x55524e, .55));
 
 /* ---------- Label texture (SOPPEC FLUO TP) ---------- */
 function makeLabel(){
-  const W = 2048, H = 1360;
+  const W = 2048, H = 1656; /* v2 : étiquette plus haute, le dessin d'origine (1360 px) est centré */
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   const bg = g.createLinearGradient(0,0,0,H);
   bg.addColorStop(0,'#111113'); bg.addColorStop(.5,'#060607'); bg.addColorStop(1,'#101012');
   g.fillStyle = bg; g.fillRect(0,0,W,H);
+  g.translate(0,(H-1360)/2);
   const fit = (txt, maxW) => { const w = g.measureText(txt).width; return w > maxW ? maxW / w : 1; };
 
   function front(cx){
@@ -146,6 +149,7 @@ function makeLabel(){
   }
   function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
   front(W/2); back(0); back(W);
+  g.setTransform(1,0,0,1,0,0);
   // sleeve edges
   g.fillStyle = '#2a2a2d'; g.fillRect(0,0,W,6); g.fillRect(0,H-6,W,6);
   const t = new THREE.CanvasTexture(c);
@@ -153,48 +157,89 @@ function makeLabel(){
   return t;
 }
 
-/* ---------- Cap texture (colour, ribs, black nozzle window + arrow) ---------- */
+/* ---------- v2 : bouchon d'après les photos produit ----------
+   jupe crantée, dôme haut rainuré, grande fenêtre noire en creux avec la flèche, ouverture ronde au sommet,
+   bague noire segmentée entre le bouchon et la bombe. Couleur + relief (bumpMap) dessinés sur canvas. */
+const CAP_A = 1.22, CAP_N = 18;                 // dôme : angle final (ouverture au sommet) et nombre de pas
+const capV = a => (2 + a/CAP_A*CAP_N) / (CAP_N + 5);   // position v sur le profil pour un angle du dôme
 function makeCapTexture(hex){
-  const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d');
+  const W = 1024, H = 1024;
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; };
+  const [c, g] = mk(), [cb, b] = mk();
+  const Y = v => H*(1 - v);                      // la texture est retournée : v=0 en bas
   g.fillStyle = hex; g.fillRect(0,0,W,H);
-  // ribs on the lower part (v 0 -> .35)
-  g.fillStyle = 'rgba(0,0,0,.16)';
-  for (let x=0;x<W;x+=11) g.fillRect(x,H*.62,3,H*.38);
-  g.fillStyle = 'rgba(255,255,255,.10)';
-  for (let x=5;x<W;x+=11) g.fillRect(x,H*.62,2,H*.38);
-  // nozzle window
-  const cx = W/2, w = W*.44, y0 = H*.10, y1 = H*.66;
-  g.fillStyle = '#0b0b0c';
-  g.beginPath(); const r=42;
-  g.moveTo(cx-w/2+r,y0); g.arcTo(cx+w/2,y0,cx+w/2,y1,r); g.arcTo(cx+w/2,y1,cx-w/2,y1,r); g.arcTo(cx-w/2,y1,cx-w/2,y0,r); g.arcTo(cx-w/2,y0,cx+w/2,y0,r); g.fill();
-  // arrow pointing left
-  g.fillStyle = '#3b3b3e'; const my = (y0+y1)/2;
-  g.beginPath(); g.moveTo(cx-w*.36,my); g.lineTo(cx-w*.14,my-24); g.lineTo(cx-w*.14,my-8); g.lineTo(cx+w*.34,my-8); g.lineTo(cx+w*.34,my+8); g.lineTo(cx-w*.14,my+8); g.lineTo(cx-w*.14,my+24); g.closePath(); g.fill();
-  const t = new THREE.CanvasTexture(c);
-  t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso; t.wrapS = THREE.RepeatWrapping; t.offset.x = .5;
+  b.fillStyle = '#808080'; b.fillRect(0,0,W,H);
+  const cx = W/2;
+  // fenêtre : largeur corrigée par le rayon du dôme pour rester « carrée » vue de face, coins arrondis (super-ellipse)
+  const a0 = .3, a1 = 1.0, yTop = Y(capV(a1)), yBot = Y(capV(a0));
+  for (let y = Math.floor(yTop); y <= yBot; y++){
+    const v = 1 - y/H, a = (v*(CAP_N+5) - 2)/CAP_N*CAP_A;
+    const t = ((y - yTop)/(yBot - yTop))*2 - 1, k = Math.pow(1 - Math.pow(Math.abs(t),4), .25);
+    const hw = W*.135/Math.max(.35, Math.cos(a)) * k;
+    g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(cx-hw-6, y, 2*hw+12, 1);   // arête claire autour du creux
+    g.fillStyle = '#121214'; g.fillRect(cx-hw, y, 2*hw, 1);
+    b.fillStyle = '#c0c0c0'; b.fillRect(cx-hw-8, y, 2*hw+16, 1);
+    b.fillStyle = '#202020'; b.fillRect(cx-hw, y, 2*hw, 1);
+  }
+  // flèche vers la gauche, en léger relief
+  const my = Y(capV(.5)), aw = W*.24, ah = 26;
+  const arrow = ctx => { ctx.beginPath(); ctx.moveTo(cx-aw*.55,my); ctx.lineTo(cx-aw*.15,my-ah); ctx.lineTo(cx-aw*.15,my-9); ctx.lineTo(cx+aw*.55,my-9);
+    ctx.lineTo(cx+aw*.55,my+9); ctx.lineTo(cx-aw*.15,my+9); ctx.lineTo(cx-aw*.15,my+ah); ctx.closePath(); ctx.fill(); };
+  g.fillStyle = '#3c3c40'; arrow(g); b.fillStyle = '#707070'; arrow(b);
+  // rainures verticales du dôme, de part et d'autre de la fenêtre et à l'arrière
+  const ySk = Y(capV(0)), yG = Y(capV(.95));
+  [.2,.27,.34,.66,.73,.8,.05,.95].forEach(u => {
+    const x = u*W;
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x, yG, 4, ySk-yG);
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x+4, yG, 3, ySk-yG);
+    b.fillStyle = '#3a3a3a'; b.fillRect(x, yG, 5, ySk-yG);
+  });
+  // jupe : crans verticaux + joint horizontal avec le dôme
+  const yS0 = Y(capV(0)), yS1 = Y(0);
+  for (let i = 0; i < 18; i++){ const x = i/18*W;
+    g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x, yS0, 3, yS1-yS0);
+    b.fillStyle = '#303030'; b.fillRect(x, yS0, 4, yS1-yS0); }
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, yS0-3, W, 5);
+  b.fillStyle = '#2a2a2a'; b.fillRect(0, yS0-3, W, 6);
+  // ouverture au sommet : intérieur sombre
+  g.fillStyle = '#1a1a1c'; g.fillRect(0, 0, W, Y(capV(CAP_A)) + 4);
+  const tex = cv => { const t = new THREE.CanvasTexture(cv); t.anisotropy = maxAniso; t.wrapS = THREE.RepeatWrapping; t.offset.x = .5; return t; };
+  const map = tex(c); map.encoding = THREE.sRGBEncoding;
+  return {map, bump: tex(cb)};
+}
+function makeCollarTexture(){
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#2b2b2e'; g.fillRect(0,0,1024,64);
+  for (let i = 0; i < 14; i++){ const x = i/14*1024; g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x,0,3,64); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x+3,0,3,64); }
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0,0,1024,3);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso; t.wrapS = THREE.RepeatWrapping;
   return t;
 }
 
 /* ---------- Can geometry (shared) ---------- */
 const V = (x,y) => new THREE.Vector2(x,y);
-const bodyGeo = new THREE.LatheGeometry([[0,.28],[.72,.28],[.86,.06],[.96,0],[.99,.14],[.99,4.62],[.965,4.78],[.92,4.9],[0,4.9]].map(p=>V(...p)), 96);
-const labelGeo = new THREE.CylinderGeometry(1.004,1.004,4.2,128,1,true); labelGeo.translate(0,2.45,0);
-const bandGeo = new THREE.CylinderGeometry(.975,.975,.42,64,1,true); bandGeo.translate(0,5.0,0);
-const capPts = []; for (let i=0;i<=3;i++) capPts.push(V(.975,5.18+i*.1));
-for (let i=1;i<=21;i++){ const a = i/21*Math.PI/2; capPts.push(V(Math.max(.0001,.975*Math.cos(a)), 5.48+.72*Math.sin(a))); }
-const capGeo = new THREE.LatheGeometry(capPts, 96);
+/* v2 : bombe plus élancée (comme la photo), bague noire, bouchon redessiné */
+const bodyGeo = new THREE.LatheGeometry([[0,.28],[.72,.28],[.86,.06],[.96,0],[.99,.14],[.99,5.48],[.97,5.56],[.95,5.62],[0,5.62]].map(p=>V(...p)), 96);
+const labelGeo = new THREE.CylinderGeometry(1.004,1.004,5.1,128,1,true); labelGeo.translate(0,.25+5.1/2,0);
+const bandGeo = new THREE.CylinderGeometry(1.0,1.0,.5,96,1,true); bandGeo.translate(0,5.62+.25,0);
+const capPts = [V(1.0,6.12),V(1.005,6.25),V(1.0,6.38)];
+for (let i=1;i<=CAP_N;i++){ const a = i/CAP_N*CAP_A; capPts.push(V(.99*Math.cos(a), 6.38+1.08*Math.sin(a))); }
+capPts.push(V(.27,7.42), V(.25,7.3), V(.0001,7.3));
+const capGeo = new THREE.LatheGeometry(capPts, 128);
+const collarTex = makeCollarTexture();
 const labelTex = makeLabel();
 
 function mat(Cls, opt, env=1){ const m = new Cls(Object.assign({side:THREE.DoubleSide}, opt)); m.userData.col = m.color.clone(); m.userData.env = env; return m; }
 function buildCan(hex){
   const metal = mat(THREE.MeshStandardMaterial,{color:0xd9dbdf,metalness:1,roughness:.42}, 1);
   const label = mat(THREE.MeshPhysicalMaterial,{map:labelTex,roughness:.58,metalness:.25,clearcoat:.2,clearcoatRoughness:.5}, .85);
-  const band  = mat(THREE.MeshStandardMaterial,{color:0x0c0c0d,roughness:.4,metalness:.25}, 1);
-  const cap   = mat(THREE.MeshPhysicalMaterial,{map:makeCapTexture(hex),roughness:.5,metalness:0,clearcoat:.3,clearcoatRoughness:.45}, .85);
+  const band  = mat(THREE.MeshStandardMaterial,{map:collarTex,roughness:.55,metalness:.1}, .8);
+  const ct = makeCapTexture(hex);
+  const cap   = mat(THREE.MeshPhysicalMaterial,{map:ct.map,bumpMap:ct.bump,bumpScale:2.2,roughness:.5,metalness:0,clearcoat:.3,clearcoatRoughness:.45}, .85);
   const g = new THREE.Group();
   g.add(new THREE.Mesh(bodyGeo,metal), new THREE.Mesh(labelGeo,label), new THREE.Mesh(bandGeo,band), new THREE.Mesh(capGeo,cap));
-  g.scale.setScalar(.86); g.position.y = -2.75; /* v2 : un peu plus petites pour tenir en rangée sous le titre */
+  g.scale.setScalar(.8); g.position.y = -2.9; /* v2 : bombe plus haute, réduite pour tenir sous le titre */
   return {obj:g, mats:[metal,label,band,cap]};
 }
 /* ---------- TRACING PRO : corps fin, étiquette déroulée depuis la photo produit, capot transparent ---------- */
@@ -245,20 +290,22 @@ const wrap = d => ((d + N/2) % N + N) % N - N/2;
 const smooth = (a,b,x) => { x = Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); };
 const accentCol = new THREE.Color(COLORS[0].hex), accentTarget = new THREE.Color(COLORS[0].hex);
 
-/* v2 : bombes alignées côte à côte (bande infinie), toutes à la même lumière */
-const SP = 2.75; // écart entre deux bombes
+/* v2 : bombes en V comme sur la photo de référence : la sélectionnée devant au centre,
+   les autres droites, posées au même sol, qui reculent en diagonale de chaque côté */
+const SP = 1.6, DZ = 1.7; // décalage latéral et recul par bombe
 function layout(time, now){
   const intro = (now - appearT0)/1000 - .25;
   cans.forEach(c => {
-    const d = wrap(c.i - cur), ad = Math.abs(d);
-    c.pos.position.set(d*SP, .12*Math.sin(c.i*1.9 + time*.9), 0);
-    c.pivot.rotation.set(.16 + .02*Math.sin(time*.8+c.i), 0, .015*Math.sin(time*.7+c.i*2));
-    c.spin.rotation.y = .12*d + .08*Math.sin(time*.6 + c.i);
+    const d = wrap(c.i - cur), ad = Math.abs(d), sd = Math.sqrt(d*d + .08) - Math.sqrt(.08); // |d| adouci au centre
+    const x = d*SP, z = -sd*DZ;
+    c.pos.position.set(x, 0, z);
+    c.pivot.rotation.set(0, 0, 0);
+    c.spin.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z) + .03*Math.sin(time*.6 + c.i);
     setBright(c, 1);
     const appear = Math.min(1, Math.max(0,(intro - ad*.12)/.9));
     const edge = 1 - smooth(N/2 - 1, N/2 - .5, ad);   // la bombe qui passe d'un bout à l'autre s'efface
     const e = 1 - Math.pow(1-appear,3);
-    c.pos.scale.setScalar(Math.max(.0001, e * edge * (1 + .04*Math.exp(-d*d*2))));
+    c.pos.scale.setScalar(Math.max(.0001, e * edge));
     c.pos.visible = e*edge > .002;
   });
 }
@@ -399,8 +446,8 @@ function frame(now){
   accentCol.lerp(accentTarget, 1-Math.exp(-dt*5));
   accent.color.copy(accentCol);
   camera.position.x += (mx*.7 - camera.position.x)*.05;
-  camera.position.y += (-my*.4 - camera.position.y)*.05;
-  camera.lookAt(0,0,0);
+  camera.position.y += (2.2 - my*.4 - camera.position.y)*.05; /* v2 : vue un peu plongeante */
+  camera.lookAt(0,-.4,-3);
   renderer.render(scene,camera);
   raf = inView ? requestAnimationFrame(frame) : 0;
 }
