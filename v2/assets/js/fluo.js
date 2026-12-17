@@ -81,7 +81,9 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, .45));
    fond métal roulé, corps imprimé (étiquette déroulée depuis la photo), épaulement métal,
    bague noire segmentée, bouchon : jupe + dôme haut avec grande fenêtre noire en creux et flèche */
 const SKIRT = [[1.006,6.47],[1.006,6.53],[.998,6.56],[.996,6.8]];
-const DOME = [[.985,6.85],[.97,6.92],[.945,7.0],[.915,7.08],[.885,7.15],[.84,7.22],[.785,7.29],[.72,7.35],[.65,7.4],[.57,7.445],[.48,7.48],[.38,7.5],[.28,7.512],[.15,7.518],[.001,7.52]];
+/* d'après la vidéo : la coque colorée est ouverte au sommet (grand trou rond) et à l'avant (fenêtre) ;
+   on y voit le bouchon intérieur noir et la buse */
+const DOME = [[.985,6.85],[.97,6.92],[.945,7.0],[.915,7.08],[.885,7.15],[.84,7.22],[.785,7.29],[.72,7.35],[.65,7.4],[.58,7.44],[.51,7.47],[.47,7.48],[.445,7.47],[.435,7.43],[.435,7.36]];
 const CAP_PTS = SKIRT.concat(DOME), CAP_LAST = CAP_PTS.length - 1;
 const capVi = i => i / CAP_LAST;                       // v du i-ème point du profil
 function makeCapTexture(hex){
@@ -94,7 +96,7 @@ function makeCapTexture(hex){
   b.fillStyle = '#808080'; b.fillRect(0,0,W,H);
   const cx = W/2;
   // fenêtre : ±41° autour de l'avant, du bas du dôme jusque près du sommet, coins arrondis
-  const yTop = Y(capVi(SKIRT.length + 10.6)), yBot = Y(capVi(SKIRT.length - .5)), hw0 = W*.122;
+  const yTop = Y(capVi(SKIRT.length + 9.6)), yBot = Y(capVi(SKIRT.length - .5)), hw0 = W*.122;
   for (let y = Math.floor(yTop); y <= yBot; y++){
     const t = ((y - yTop)/(yBot - yTop))*2 - 1, k = Math.pow(1 - Math.pow(Math.abs(t),5), .2);
     const hw = hw0 * k, sh = .5 + .5*(y - yTop)/(yBot - yTop);   // un peu plus clair en bas (reflet du sol)
@@ -120,8 +122,8 @@ function makeCapTexture(hex){
   g.fillStyle = '#0c0c0d'; g.fill(ar); g.strokeStyle = 'rgba(200,200,205,.55)'; g.lineWidth = 3; g.stroke(ar);
   b.fillStyle = '#4a4a4a'; b.fill(ar);
   // rainures discrètes sur les côtés et l'arrière du dôme
-  const yS = Y(capVi(SKIRT.length - 1)), yG = Y(capVi(SKIRT.length + 8));
-  [.22,.3,.7,.78,.06,.94].forEach(u => { const x = u*W;
+  const yS = Y(capVi(SKIRT.length - 1)), yG = Y(capVi(SKIRT.length + 11));
+  [.2,.26,.32,.68,.74,.8,.04,.12,.88,.96].forEach(u => { const x = u*W;
     g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(x, yG, 3, yS-yG); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x+3, yG, 2, yS-yG);
     b.fillStyle = '#505050'; b.fillRect(x, yG, 4, yS-yG); });
   // jupe : crans + joint avec le dôme
@@ -160,6 +162,12 @@ const neckGeo = new THREE.LatheGeometry([[1.0,5.82],[1.0,5.95],[.99,5.99],[.975,
 const bandGeo = new THREE.LatheGeometry([[.975,6.02],[.995,6.04],[.998,6.45],[.98,6.47],[.001,6.47]].map(p=>V(...p)), 96);
 const capGeo = new THREE.LatheGeometry(CAP_PTS.map(p=>V(...p)), 128);
 const collarTex = makeCollarTexture();
+/* bouchon intérieur noir visible par le trou du sommet + buse */
+const innerGeo = new THREE.LatheGeometry([[.44,7.36],[.43,7.38],[.38,7.4],[.2,7.41],[.001,7.41]].map(p=>V(...p)), 64);
+const nozGeo = new THREE.LatheGeometry([[.001,7.48],[.1,7.48],[.12,7.46],[.12,7.41]].map(p=>V(...p)), 32);
+const grainTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const im = g.createImageData(256,256); for (let i = 0; i < im.data.length; i += 4){ const v = 30 + Math.random()*22; im.data[i]=im.data[i+1]=im.data[i+2]=v; im.data[i+3]=255; }
+  g.putImageData(im,0,0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3,3); return t; })();
 const labelTex = new THREE.TextureLoader().load('assets/img/fluo-label.jpg', () => wake && wake());
 labelTex.encoding = THREE.sRGBEncoding; labelTex.anisotropy = maxAniso; labelTex.wrapS = THREE.RepeatWrapping; labelTex.offset.x = .5;
 
@@ -171,9 +179,12 @@ function buildCan(hex){
   const ct = makeCapTexture(hex);
   const cap   = mat(THREE.MeshPhysicalMaterial,{map:ct.map,bumpMap:ct.bump,bumpScale:2,roughnessMap:ct.rough,roughness:1,metalness:0,clearcoat:0}, .8);
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(baseGeo,metal), new THREE.Mesh(labelGeo,label), new THREE.Mesh(neckGeo,metal), new THREE.Mesh(bandGeo,band), new THREE.Mesh(capGeo,cap));
+  const inner = mat(THREE.MeshStandardMaterial,{color:0x2a2a2c,map:grainTex,bumpMap:grainTex,bumpScale:.6,roughness:.88,metalness:0}, .5);
+  const noz = mat(THREE.MeshStandardMaterial,{color:0x18181a,roughness:.6,metalness:0}, .5);
+  g.add(new THREE.Mesh(baseGeo,metal), new THREE.Mesh(labelGeo,label), new THREE.Mesh(neckGeo,metal), new THREE.Mesh(bandGeo,band), new THREE.Mesh(capGeo,cap),
+        new THREE.Mesh(innerGeo,inner), new THREE.Mesh(nozGeo,noz));
   g.scale.setScalar(.78); g.position.y = -2.95;
-  return {obj:g, mats:[metal,label,band,cap]};
+  return {obj:g, mats:[metal,label,band,cap,inner,noz]};
 }
 /* ---------- TRACING PRO : corps fin, étiquette déroulée depuis la photo produit, capot transparent ---------- */
 const tracingTex = new THREE.TextureLoader().load('assets/img/tracing/label.jpg', () => wake && wake());
