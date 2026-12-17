@@ -21,7 +21,7 @@ const JOBS = [
     text:'Des aérosols pour le balisage, la délimitation et la signalisation.' },
   { name:'Évènementiel',            color:'#6584fe', img:'assets/img/univers-evenementiel.jpg',
     text:'Baliser, délimiter et guider le public le temps d’un évènement.' },
-  { name:'Produits techniques',     color:'#bba55a', img:'assets/img/c5.jpg',
+  { name:'Produits techniques',     color:'#bba55a', img:'assets/img/univers-techniques.jpg',
     text:'Des aérosols techniques pour l’entretien et la maintenance.' },
   { name:'Colors',                  color:GRAD, grad:true, img:'assets/img/c6.jpg',
     text:'Des couleurs pour le balisage, la délimitation et la signalisation.' },
