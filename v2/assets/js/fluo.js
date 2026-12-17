@@ -66,12 +66,13 @@ envTex.mapping = THREE.EquirectangularReflectionMapping; envTex.encoding = THREE
 scene.environment = pmrem.fromEquirectangular(envTex).texture;
 
 /* ---------- Lights ---------- */
-const key = new THREE.SpotLight(0xffffff, 2.2, 0, .3, 1, 1);
+/* v2 : lumière directionnelle (et plus un spot étroit) pour que toutes les bombes soient éclairées pareil */
+const key = new THREE.DirectionalLight(0xffffff, 1.9);
 key.position.set(-2, 9, 18); key.target.position.set(0,0,0);
 scene.add(key, key.target);
 const rim = new THREE.DirectionalLight(0xffffff, .35); rim.position.set(6,4,-6); scene.add(rim);
-const accent = new THREE.PointLight(0xff5a00, .55, 28); accent.position.set(0,-5,7); scene.add(accent);
-scene.add(new THREE.AmbientLight(0xffffff, .12));
+const accent = new THREE.PointLight(0xff5a00, 0, 28); /* v2 : plus de lumière colorée au centre */ accent.position.set(0,-5,7); scene.add(accent);
+scene.add(new THREE.AmbientLight(0xffffff, .3));
 
 /* ---------- Label texture (SOPPEC FLUO TP) ---------- */
 function makeLabel(){
@@ -187,13 +188,13 @@ const labelTex = makeLabel();
 
 function mat(Cls, opt, env=1){ const m = new Cls(Object.assign({side:THREE.DoubleSide}, opt)); m.userData.col = m.color.clone(); m.userData.env = env; return m; }
 function buildCan(hex){
-  const metal = mat(THREE.MeshStandardMaterial,{color:0xd9dbdf,metalness:1,roughness:.24}, 1.25);
-  const label = mat(THREE.MeshPhysicalMaterial,{map:labelTex,roughness:.36,metalness:.4,clearcoat:.7,clearcoatRoughness:.25}, 1);
+  const metal = mat(THREE.MeshStandardMaterial,{color:0xd9dbdf,metalness:1,roughness:.42}, 1);
+  const label = mat(THREE.MeshPhysicalMaterial,{map:labelTex,roughness:.58,metalness:.25,clearcoat:.2,clearcoatRoughness:.5}, .85);
   const band  = mat(THREE.MeshStandardMaterial,{color:0x0c0c0d,roughness:.4,metalness:.25}, 1);
-  const cap   = mat(THREE.MeshPhysicalMaterial,{map:makeCapTexture(hex),roughness:.3,metalness:0,clearcoat:1,clearcoatRoughness:.12}, 1.1);
+  const cap   = mat(THREE.MeshPhysicalMaterial,{map:makeCapTexture(hex),roughness:.5,metalness:0,clearcoat:.3,clearcoatRoughness:.45}, .85);
   const g = new THREE.Group();
   g.add(new THREE.Mesh(bodyGeo,metal), new THREE.Mesh(labelGeo,label), new THREE.Mesh(bandGeo,band), new THREE.Mesh(capGeo,cap));
-  g.position.y = -3.1;
+  g.scale.setScalar(.86); g.position.y = -2.75; /* v2 : un peu plus petites pour tenir en rangée sous le titre */
   return {obj:g, mats:[metal,label,band,cap]};
 }
 /* ---------- TRACING PRO : corps fin, étiquette déroulée depuis la photo produit, capot transparent ---------- */
@@ -208,8 +209,8 @@ const tpNozGeo   = new THREE.LatheGeometry([[0,9.1],[.42,9.1],[.42,9.2],[.2,9.26
 const tpCapPts = [V(1.0,8.55),V(1.0,9.74)]; for (let i=1;i<=8;i++){ const a=i/8*Math.PI/2; tpCapPts.push(V(.88+.12*Math.cos(a), 9.74+.18*Math.sin(a))); } tpCapPts.push(V(.001,9.92));
 const tpCapGeo   = new THREE.LatheGeometry(tpCapPts, 64);
 function buildTracing(hex){
-  const metal = mat(THREE.MeshStandardMaterial,{color:0xd6d8dc,metalness:1,roughness:.22}, 1.25);
-  const label = mat(THREE.MeshPhysicalMaterial,{map:tracingTex,roughness:.34,metalness:.2,clearcoat:.6,clearcoatRoughness:.25}, .9);
+  const metal = mat(THREE.MeshStandardMaterial,{color:0xd6d8dc,metalness:1,roughness:.42}, 1);
+  const label = mat(THREE.MeshPhysicalMaterial,{map:tracingTex,roughness:.56,metalness:.12,clearcoat:.2,clearcoatRoughness:.5}, .75);
   const dome  = mat(THREE.MeshPhysicalMaterial,{color:new THREE.Color(hex).multiplyScalar(.26),roughness:.45,metalness:0,specularIntensity:.25,clearcoat:.15,clearcoatRoughness:.3}, .25);
   const noz   = mat(THREE.MeshStandardMaterial,{color:0x3a3a3e,roughness:.5,metalness:.1}, .6);
   const cap   = mat(THREE.MeshPhysicalMaterial,{color:0x0e0e10,roughness:.04,metalness:0,clearcoat:1,clearcoatRoughness:.03,transparent:true,opacity:.16,depthWrite:false,side:THREE.FrontSide}, 2.2);
@@ -224,8 +225,8 @@ function setBright(can, b){
 }
 
 /* ---------- Ring of cans ---------- */
-const ring = new THREE.Group(); ring.rotation.z = .07; ring.position.y = .23; scene.add(ring);
-const ringOut = new THREE.Group(); ringOut.rotation.z = .07; ringOut.position.y = .23; scene.add(ringOut); // anneau sortant pendant un changement de gamme
+const ring = new THREE.Group(); ring.position.y = .23; scene.add(ring);
+const ringOut = new THREE.Group(); ringOut.position.y = .23; scene.add(ringOut); // anneau sortant pendant un changement de gamme
 function makeCans(colors, build){
   return colors.map((c,i) => {
     const can = build(c.hex);
@@ -244,21 +245,21 @@ const wrap = d => ((d + N/2) % N + N) % N - N/2;
 const smooth = (a,b,x) => { x = Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); };
 const accentCol = new THREE.Color(COLORS[0].hex), accentTarget = new THREE.Color(COLORS[0].hex);
 
-const R_X = 8.4, R_Z = 5.2;
+/* v2 : bombes alignées côte à côte (bande infinie), toutes à la même lumière */
+const SP = 2.75; // écart entre deux bombes
 function layout(time, now){
   const intro = (now - appearT0)/1000 - .25;
   cans.forEach(c => {
-    const d = wrap(c.i - cur), ad = Math.abs(d), th = d * STEP;
-    c.pos.position.set(Math.sin(th)*R_X, .32*Math.sin(c.i*1.9 + time*.9) + (d>0?.15:-.15)*Math.min(ad,1), (Math.cos(th)-1)*R_Z);
-    c.pivot.rotation.set(.30 + .03*Math.sin(time*.8+c.i), 0, .2 - .07*d + .02*Math.sin(time*.7+c.i*2));
-    c.spin.rotation.y = d * STEP * 1.35 + .1*Math.sin(time*.6 + c.i);
-    const b = .12 + .88*Math.exp(-(d*d)/.6);
-    setBright(c, b);
+    const d = wrap(c.i - cur), ad = Math.abs(d);
+    c.pos.position.set(d*SP, .12*Math.sin(c.i*1.9 + time*.9), 0);
+    c.pivot.rotation.set(.16 + .02*Math.sin(time*.8+c.i), 0, .015*Math.sin(time*.7+c.i*2));
+    c.spin.rotation.y = .12*d + .08*Math.sin(time*.6 + c.i);
+    setBright(c, 1);
     const appear = Math.min(1, Math.max(0,(intro - ad*.12)/.9));
-    const back = 1 - smooth(2.7, 3.7, ad);
+    const edge = 1 - smooth(N/2 - 1, N/2 - .5, ad);   // la bombe qui passe d'un bout à l'autre s'efface
     const e = 1 - Math.pow(1-appear,3);
-    c.pos.scale.setScalar(Math.max(.0001, e * back * (1 + .04*Math.exp(-d*d*2))));
-    c.pos.visible = e*back > .002;
+    c.pos.scale.setScalar(Math.max(.0001, e * edge * (1 + .04*Math.exp(-d*d*2))));
+    c.pos.visible = e*edge > .002;
   });
 }
 
@@ -293,7 +294,7 @@ function updateLineUI(){
    (→ : de la droite) pendant que l'ancien, figé, sort du côté opposé. */
 const SWAP_MS = 950;
 const easeIO = u => u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2;
-function slideDist(){ const halfW = camera.position.z * Math.tan(camera.fov * Math.PI/360) * camera.aspect; return 2*halfW + R_X + 2; }
+function slideDist(){ const halfW = camera.position.z * Math.tan(camera.fov * Math.PI/360) * camera.aspect; return 2*halfW + SP + 2; }
 function switchLine(dir, toIdx){
   if (swap) return;
   const n = toIdx !== undefined ? toIdx : (line + dir + LINES.length) % LINES.length;
@@ -349,7 +350,7 @@ canvas.addEventListener('wheel', e => {
 /* drag / swipe + clic sur une bombe */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let drag = null, vel = 0, mx = 0, my = 0;
-const spacingPx = () => section.clientHeight * .36;
+const spacingPx = () => section.clientHeight * SP / (2*camera.position.z*Math.tan(camera.fov*Math.PI/360));
 const local = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left)/r.width, (e.clientY - r.top)/r.height]; };
 canvas.addEventListener('pointerdown', e => { drag = {last:e.clientX, t:performance.now(), moved:0}; vel = 0; canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag'); });
 canvas.addEventListener('pointermove', e => {

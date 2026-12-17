@@ -15,4 +15,5 @@ Ouvrir `index.html` via un serveur local (`python3 -m http.server`) ou la page G
 ## v2 (`/v2/`)
 
 Copie indépendante de la v1, à faire évoluer sans toucher à la racine.
+- **Sélection de produits** : bombes alignées côte à côte, toutes éclairées pareil (lumière directionnelle, plus de spot ni de lumière colorée au centre), matériaux plus mats.
 - **Nos univers** : plus de formes colorées au survol. La carte s'agrandit de 30 px à gauche, à droite et en haut (masque), le titre prend la couleur du métier et la description s'affiche dessous.
