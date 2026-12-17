@@ -195,7 +195,7 @@ const grainTex = (() => { const c = document.createElement('canvas'); c.width = 
 const labelTex = new THREE.TextureLoader().load('assets/img/fluo-label.jpg', () => wake && wake());
 labelTex.encoding = THREE.sRGBEncoding; labelTex.anisotropy = maxAniso; labelTex.wrapS = THREE.RepeatWrapping; labelTex.offset.x = .5;
 
-function mat(Cls, opt, env=1){ const m = new Cls(Object.assign({side:THREE.DoubleSide}, opt)); m.userData.col = m.color.clone(); m.userData.env = env; return m; }
+function mat(Cls, opt, env=1){ const m = new Cls(Object.assign({side:THREE.DoubleSide}, opt)); m.userData.col = m.color.clone(); m.userData.env = env; m.userData.cc = m.clearcoat||0; m.userData.spec = m.specularIntensity!=null ? m.specularIntensity : null; return m; }
 function buildCan(hex0){
   /* couleurs légèrement désaturées (-18 %) */
   const hsl = {}; new THREE.Color(hex0).getHSL(hsl); const hex = '#' + new THREE.Color().setHSL(hsl.h, hsl.s*.82, hsl.l).getHexString();
@@ -239,7 +239,12 @@ function buildTracing(hex){
   return {obj:g, mats:[metal,label,dome,noz,cap]};
 }
 function setBright(can, b){
-  for (const m of can.mats){ m.color.copy(m.userData.col).multiplyScalar(b); m.envMapIntensity = m.userData.env * b; }
+  b = Math.pow(b, 2.2);   // b est perceptif (sRGB) ; les couleurs three.js sont linéaires
+  for (const m of can.mats){
+    m.color.copy(m.userData.col).multiplyScalar(b); m.envMapIntensity = m.userData.env * b;
+    if (m.userData.cc) m.clearcoat = m.userData.cc * b;                 // reflets du vernis aussi
+    if (m.userData.spec != null) m.specularIntensity = m.userData.spec * b; // et reflets spéculaires des lampes
+  }
 }
 
 /* ---------- Ring of cans ---------- */
@@ -271,11 +276,11 @@ function layout(time, now){
   cans.forEach(c => {
     const d = wrap(c.i - cur), ad = Math.abs(d), th = d * Math.PI * 2 / N;
     const f = Math.exp(-d*d*3);                                  // 1 pour la bombe de devant, 0 ailleurs (transition douce)
-    const x = Math.sin(th)*R_X, z = (Math.cos(th)-1)*R_Z + 1.8*f;  // celle de devant s'avance vers la caméra
-    c.pos.position.set(x, .06*Math.sin(c.i*1.9 + time*.9) + .55*f, z);
-    c.pivot.rotation.set(0, 0, -THREE.MathUtils.degToRad(20)*f);  // et s'incline de 20° (anti-trigo = sens horaire)
+    const x = Math.sin(th)*R_X, z = (Math.cos(th)-1)*R_Z + 3.6*f;  // celle de devant s'avance vers la caméra
+    c.pos.position.set(x, .06*Math.sin(c.i*1.9 + time*.9) + 1.6*f, z);
+    c.pivot.rotation.set(0, 0, -THREE.MathUtils.degToRad(10)*f);  // et s'incline de 10° (anti-trigo = sens horaire)
     c.spin.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z) + d*STEP*.9 + .04*Math.sin(time*.6 + c.i); // rotation sur elles-mêmes quand le cercle tourne
-    setBright(c, 1 - .4*smooth(N/2 - 1.6, N/2 - 1, ad));          // les 3 du fond assombries de 40 %
+    setBright(c, 1 - .75*smooth(N/2 - 1.8, N/2 - 1, ad));         // les 3 du fond à ~25 % de luminosité
     const appear = Math.min(1, Math.max(0,(intro - ad*.12)/.9));
     const e = 1 - Math.pow(1-appear,3);
     c.pos.scale.setScalar(Math.max(.0001, e * (1 + .04*Math.exp(-d*d*2))));
